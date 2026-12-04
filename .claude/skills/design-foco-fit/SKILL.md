@@ -22,6 +22,7 @@ Os tokens ficam no `:root` do `index.html`. Use sempre as variáveis, nunca core
 | `--ban` | #f2c230 | (igual) | progresso: dias preenchidos, foco |
 | `--line` | #d9e3dc | #26342b | bordas |
 | `--card` | #f6f9f7 | #151e18 | fundo de cards |
+| `--sky` | #2f9be0 | #57b8f0 | água (barra do resumo) |
 
 Respeite também `:root[data-theme=light|dark]`.
 
@@ -38,7 +39,12 @@ Respeite também `:root[data-theme=light|dark]`.
 - `.chk`: quadrado de check de 44 × 44.
 - `.ex`: exercício com check e campo de carga.
 - `.it`: item da lista de compras.
-- `.box`: card informativo. `.warn`: alerta (borda vermelha).
+- `.box`: card (fundo `--card`, borda, cantos de 18 px). Título do card em `h3` ou `.sech` (título à esquerda, resumo à direita).
+- `.sum` / `.st`: resumo do dia no topo (calorias, proteína, água), cada um com número grande e `.bar`.
+- `.tiles`: números principais do plano em cards de 2 colunas.
+- `.bar`: barra de progresso fina (`.bar.sky` para água).
+- Cada tela começa com um título `h2.pt`. Os números mais importantes ficam no topo; listas e detalhes vêm depois.
+- `.warn`: alerta (borda vermelha).
 - `.go`: botão principal (vermelho, ou verde para ações de ciclo). `.ghost`: botão secundário.
 - `.tabs`: no celular (abaixo de 820 px) vira barra fixa embaixo, com ícone e rótulo. No computador, fica no topo e sem ícone.
 - `.goals`: cards de escolha (radio) do objetivo.
