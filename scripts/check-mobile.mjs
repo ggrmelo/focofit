@@ -51,6 +51,12 @@ for (const tema of ["light", "dark"]) {
     await page.click(`#tabs button[data-t="${t}"]`);
     await page.waitForTimeout(300);
     await page.screenshot({ path: join(out, `${tema}-${i}-${t}.png`) });
+    if (t === "treinos") {
+      await page.locator(".howb").first().click(); // abre a animação do primeiro exercício
+      await page.waitForTimeout(500);
+      if (!(await page.locator(".how svg circle").count())) erros.push(`[${tema}] a animação do exercício não apareceu`);
+      await page.locator(".ex").first().screenshot({ path: join(out, `${tema}-2-treinos-animacao.png`) });
+    }
   }
   const larg = await page.evaluate(() => document.documentElement.scrollWidth);
   if (larg > 390) erros.push(`[${tema}] a página ficou mais larga que a tela (${larg}px)`);

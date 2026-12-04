@@ -71,6 +71,7 @@ SVG inline, 24 × 24, `fill="none" stroke="currentColor" stroke-width="2"`, pont
 - Toques de pelo menos 44 px de altura. Campos com fonte de 16 px, para o iPhone não dar zoom.
 - Conteúdo com largura máxima de 1.100 px, e margens laterais de `max(5vw,16px)`.
 - Uma única animação curta por interação, e sempre desligada em `prefers-reduced-motion`.
+- Exceção: as animações de execução dos exercícios (`HOW` no `index.html`) repetem enquanto o painel está aberto. São desenhadas em SVG pelo próprio app (boneco nas cores do tema, sem imagens de terceiros). Com `prefers-reduced-motion`, mostram as duas posições paradas, a inicial em transparência.
 - Dados digitados pelo usuário entram na tela só por `esc()` ou `textContent`, nunca direto em HTML.
 
 ## Depois de mudar a interface
