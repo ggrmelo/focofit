@@ -39,7 +39,7 @@ for (const tema of ["light", "dark"]) {
   await page.selectOption('#f_days select[data-wd="1"]', "Musculação");
   await page.selectOption('#f_days select[data-wd="1"]', "Corrida / caminhada"); // segunda atividade no mesmo dia
   await page.selectOption('#f_days select[data-wd="4"]', "Musculação");
-  await page.selectOption('#f_days select[data-wd="6"]', "Bike");
+  await page.selectOption('#f_days select[data-wd="6"]', "HYROX / funcional");
   await page.click('#f_days .chip[data-wd="6"]'); // tirar a atividade do sábado
   const chips = await page.locator("#f_days .chip").count();
   if (chips !== 3) erros.push(`[${tema}] semana do cadastro: esperava 3 atividades, achei ${chips}`);
