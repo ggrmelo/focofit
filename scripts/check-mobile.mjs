@@ -1,4 +1,4 @@
-// Abre o app em tamanho de celular, faz um cadastro de teste, marca uma refeição,
+// Abre o app em tamanho de celular, passa pelos 5 passos do cadastro (testando os bloqueios), marca uma refeição,
 // passa por todas as abas e salva prints em .screenshots/. Também lista erros do console.
 // Uso: com o servidor rodando (npm run serve), rode: node scripts/check-mobile.mjs [url]
 import { chromium } from "playwright";
@@ -19,13 +19,29 @@ for (const tema of ["light", "dark"]) {
   page.on("console", m => { if (m.type() === "error" && !/fonts\.g/.test(m.text())) erros.push(`[${tema}] console: ${m.text()}`); });
   await page.goto(url);
   await page.waitForTimeout(600);
-  await page.screenshot({ path: join(out, `${tema}-0-cadastro.png`) });
+  // Cadastro em 5 passos: objetivo, dados, treinos, ciclo e saúde.
+  await page.screenshot({ path: join(out, `${tema}-0-cadastro-1.png`) });
+  await page.click("#fsave");
+  await page.click("#fsave"); // sem dados: deve mostrar erro e ficar no passo 2
+  if (await page.isHidden("#ferr")) erros.push(`[${tema}] o passo 2 avançou sem idade, altura e peso`);
   await page.fill("#f_nome", "Teste");
-  await page.selectOption("#f_sexo", "f");
+  await page.click('[data-for="f_sexo"] [data-v="f"]');
   await page.fill("#f_idade", "35");
   await page.fill("#f_alt", "165");
   await page.fill("#f_peso", "72");
+  await page.screenshot({ path: join(out, `${tema}-0-cadastro-2.png`) });
+  await page.click("#fsave");
   await page.selectOption('#f_days select[data-wd="1"]', "Musculação");
+  await page.screenshot({ path: join(out, `${tema}-0-cadastro-3.png`) });
+  await page.click("#fsave");
+  await page.selectOption("#f_ldia", "6");
+  await page.screenshot({ path: join(out, `${tema}-0-cadastro-4.png`) });
+  await page.click("#fsave");
+  await page.click("#f_gest"); // proteção: grávida/lactante não pode criar plano
+  await page.click("#fsave");
+  if (await page.isHidden("#ferr") || await page.isVisible("#vdia")) erros.push(`[${tema}] o cadastro não bloqueou gravidez/amamentação`);
+  await page.click("#f_gest");
+  await page.screenshot({ path: join(out, `${tema}-0-cadastro-5.png`) });
   await page.click("#fsave");
   await page.waitForTimeout(400);
   await page.locator("button.meal").first().click();

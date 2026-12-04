@@ -4,12 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Foco Fit</title>
-<meta name="theme-color" content="#1f5b3a">
+<meta name="theme-color" content="#1f5b3a" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#2f8a58" media="(prefers-color-scheme: dark)">
 <meta name="description" content="Acompanhamento de dieta, água, peso e treinos.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Foco Fit">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
@@ -24,10 +27,15 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none;touch-action:manipulation}
 h1,h2,h3{font-family:Archivo,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
 h2{font-size:22px;margin-bottom:12px}
-button{font:inherit;color:inherit;cursor:pointer}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation;transition:transform .12s ease-out}
+button:active:not(:disabled){transform:scale(.97)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@keyframes entra{from{opacity:0;transform:translateY(6px)}}
+.wrap:not([hidden]){animation:entra .2s ease-out}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ban);outline-offset:2px}
 [hidden]{display:none!important}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -50,7 +58,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .bar.sky i{background:var(--sky)}
 .stack{display:grid;gap:16px;align-content:start}
 /* ---- cabeçalho ---- */
-.top{background:var(--leaf);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) max(5vw,16px) 16px}
+.top{background:var(--leaf);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) max(5vw,16px) 16px;position:sticky;top:0;z-index:15}
 .top .in{max-width:calc(1100px - 2*max(5vw,16px));margin:auto;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px 16px}
 .brand{display:flex;align-items:center;gap:10px}
 .brand svg{width:30px;height:30px;flex:none}
@@ -89,81 +97,126 @@ body{padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))}
 </nav>
 
 <style>
-.setup{max-width:720px;display:grid;gap:16px}
-.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px}
-.fg label,.fl{display:grid;gap:4px;font-size:14px;color:var(--mut)}
-input,select{font:16px Figtree,sans-serif;height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;width:100%}
-.days{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px}
-.chk2{display:flex!important;align-items:flex-start;gap:10px;color:var(--ink)!important;font-size:15px!important;margin:10px 0 0}
-.chk2:first-of-type{margin-top:0}
-.chk2 input{width:22px;height:22px;flex:none;margin-top:1px}
-.go{min-height:48px;padding:0 22px;border-radius:12px;border:0;background:var(--tom);color:#fff;font-weight:700;font-size:17px}
+/* campos: aparência própria para o iPhone não mudar altura e alinhamento */
+input:not([type=checkbox]):not([type=file]),select{-webkit-appearance:none;appearance:none;display:block;margin:0;font:16px/1.2 Figtree,sans-serif;height:50px;border-radius:12px;border:1px solid var(--line);background-color:var(--card);color:var(--ink);padding:0 14px;width:100%}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237d8f84' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:18px;padding-right:38px!important;text-overflow:ellipsis}
+input[type=date]{display:flex;align-items:center;text-align:left;line-height:50px}
+input::-webkit-date-and-time-value{text-align:left;margin:0}
+input:focus,select:focus{border-color:var(--leaf);outline:0;box-shadow:0 0 0 3px var(--leafs)}
+input[type=checkbox]{accent-color:var(--leaf)}
+input[type=number]{-moz-appearance:textfield}
+input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input::placeholder{color:var(--mut);opacity:.7}
+.go{min-height:50px;padding:0 22px;border-radius:14px;border:0;background:var(--tom);color:#fff;font-weight:700;font-size:17px}
 .go.lf{background:var(--leaf);font-size:16px;min-height:44px}
 .ghost{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-weight:600}
 .warn{background:light-dark(#fff1ee,#2a1512);border:1px solid var(--tom);border-radius:14px;padding:12px 14px;margin:0}
 .warn.ok{border-color:var(--leaf);background:var(--leafs)}
-.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px}
-.goals button{text-align:left;border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:12px 14px;min-height:64px;display:grid;gap:2px}
-.goals button span{font-size:14px;color:var(--mut)}
-.goals button[aria-checked=true]{border-color:var(--leaf);background:var(--leafs)}
-.goals button[aria-checked=true] b{color:var(--leaf)}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
 .res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:10px;margin-top:8px}
 .res div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .res b{display:block;font:800 22px/1.1 Archivo,sans-serif}
 .res span{font-size:13px;color:var(--mut)}
-.step{display:flex;align-items:center;gap:10px}
-.step i{font:700 14px/26px Archivo,sans-serif;font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--leafs);color:var(--leaf);text-align:center;flex:none}
-.acts{display:flex;gap:10px;flex-wrap:wrap}
+/* cadastro em passos */
+.setup{max-width:560px;margin:auto;display:grid;gap:18px}
+.sthd{display:grid;gap:10px}
+.sthd .row1{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sthd .note{margin:0}
+.lnk{border:0;background:none;color:var(--leaf);font-weight:600;min-height:44px;padding:0 4px}
+.stepbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.stepbar button{height:24px;border:0;padding:0;background:none;display:grid;align-items:center}
+.stepbar button::before{content:"";height:6px;border-radius:6px;background:var(--line)}
+.stepbar button.on::before{background:var(--leaf)}
+.stepbar button:disabled{cursor:default}
+.stp{border:0;margin:0;padding:0;min-width:0;display:grid;gap:16px}
+.stp h3{font-size:24px;line-height:1.15;margin:0}
+.stp .note{margin:-8px 0 0}
+.fl{font-size:14px;color:var(--mut);font-weight:600;display:grid;gap:6px}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.goals{display:grid;gap:8px}
+.goals button{text-align:left;border:2px solid var(--line);background:var(--card);border-radius:16px;padding:12px 16px;min-height:64px;display:grid;grid-template-columns:minmax(0,1fr) 24px;align-items:center;gap:2px 12px}
+.goals button b{grid-column:1}
+.goals button span{grid-column:1;font-size:14px;color:var(--mut)}
+.goals button::after{content:"";grid-column:2;grid-row:1/3;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);box-sizing:border-box}
+.goals button[aria-checked=true]{border-color:var(--leaf);background:var(--leafs)}
+.goals button[aria-checked=true] b{color:var(--leaf)}
+.goals button[aria-checked=true]::after{border:7px solid var(--leaf)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px}
+.seg button{border:0;background:none;min-height:44px;border-radius:10px;font-weight:600;color:var(--mut);padding:0 6px}
+.seg button[aria-checked=true]{background:var(--leaf);color:#fff}
+.list{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0 6px 0 16px}
+.list label{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,170px);align-items:center;gap:10px;min-height:58px;border-top:1px solid var(--line);font-weight:600}
+.list label:first-child{border-top:0}
+.list select{height:44px;border:0;background-color:transparent;text-align:right;text-align-last:right;color:var(--leaf);font-weight:600;padding-left:0}
+.list select:focus{box-shadow:none}
+.opt{display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:15px;cursor:pointer}
+.opt input{width:24px;height:24px;margin:0}
+.opt:has(input:checked){border-color:var(--leaf);background:var(--leafs)}
+.stnav{display:flex;gap:10px}
+.stnav .go{flex:1}
+.stnav .ghost{min-height:50px;padding:0 20px;border-radius:14px}
+@media(max-width:819px){
+#vsetup{padding-bottom:110px}
+.stnav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)}
+}
 </style>
 <section id="vsetup" class="wrap" hidden>
   <div class="setup">
-    <div>
-      <h2 class="pt" id="stitle">Cadastro</h2>
-      <p class="note" style="margin:0">Com esses dados o app calcula calorias, proteína, porções, água e lista de compras. Cada pessoa da casa pode ter o seu cadastro.</p>
+    <div class="sthd">
+      <div class="row1"><h2 class="pt" id="stitle" style="margin:0">Cadastro</h2><button class="lnk" type="button" id="fcancel" hidden>Cancelar</button></div>
+      <div class="stepbar" id="stepbar"></div>
+      <p class="note" id="stepn">Passo 1 de 5</p>
     </div>
     <div class="box" id="fres" hidden></div>
-    <form id="form" novalidate class="setup">
-      <div class="box">
-        <h3 class="step"><i>1</i>Objetivo</h3>
+    <form id="form" novalidate>
+      <div class="setup" style="gap:18px">
+      <fieldset class="stp" data-s="1">
+        <h3>Qual é o seu objetivo?</h3>
+        <p class="note">Com seus dados, o app calcula calorias, proteína, porções, água e lista de compras. Cada pessoa da casa pode ter o seu cadastro.</p>
         <div class="goals" id="f_goal" role="radiogroup" aria-label="Objetivo">
           <button type="button" data-g="perder" role="radio"><b>Perder gordura</b><span>Déficit de 25%</span></button>
           <button type="button" data-g="manter" role="radio"><b>Manter o peso</b><span>Calorias do seu gasto</span></button>
           <button type="button" data-g="ganhar" role="radio"><b>Ganhar massa</b><span>10% acima, com musculação</span></button>
         </div>
-      </div>
-      <div class="box">
-        <h3 class="step"><i>2</i>Sobre você</h3>
-        <div class="fg">
-          <label>Nome<input id="f_nome" maxlength="24" autocomplete="off" placeholder="Ex.: Ana"></label>
-          <label>Sexo<select id="f_sexo"><option value="m">Masculino</option><option value="f">Feminino</option></select></label>
-          <label>Idade<input id="f_idade" type="number" inputmode="numeric" placeholder="anos"></label>
-          <label>Altura (cm)<input id="f_alt" type="number" inputmode="numeric" placeholder="ex.: 170"></label>
-          <label>Peso (kg)<input id="f_peso" type="number" step="0.1" inputmode="decimal" placeholder="ex.: 80"></label>
-          <label>Trabalho<select id="f_job"><option value="s">Sentado a maior parte do tempo</option><option value="l">Em pé / anda um pouco</option><option value="a">Fisicamente ativo</option></select></label>
+      </fieldset>
+      <fieldset class="stp" data-s="2" hidden>
+        <h3>Sobre você</h3>
+        <label class="fl">Nome<input id="f_nome" maxlength="24" autocomplete="off" placeholder="Ex.: Ana"></label>
+        <div class="fl">Sexo<div class="seg" data-for="f_sexo" role="radiogroup" aria-label="Sexo"><button type="button" role="radio" data-v="m">Masculino</button><button type="button" role="radio" data-v="f">Feminino</button></div><input type="hidden" id="f_sexo" value="m"></div>
+        <div class="trio">
+          <label class="fl">Idade<input id="f_idade" type="number" inputmode="numeric" placeholder="anos"></label>
+          <label class="fl">Altura (cm)<input id="f_alt" type="number" inputmode="numeric" placeholder="170"></label>
+          <label class="fl">Peso (kg)<input id="f_peso" type="number" step="0.1" inputmode="decimal" placeholder="80"></label>
         </div>
+        <div class="fl">No trabalho, você fica…<div class="goals seg-c" data-for="f_job" role="radiogroup" aria-label="Trabalho">
+          <button type="button" role="radio" data-v="s"><b>Sentado</b><span>A maior parte do tempo</span></button>
+          <button type="button" role="radio" data-v="l"><b>Em pé</b><span>Anda um pouco</span></button>
+          <button type="button" role="radio" data-v="a"><b>Em movimento</b><span>Trabalho físico</span></button>
+        </div><input type="hidden" id="f_job" value="s"></div>
+      </fieldset>
+      <fieldset class="stp" data-s="3" hidden>
+        <h3>Treinos da semana</h3>
+        <p class="note">Escolha o que você faz em cada dia. Dias sem treino ficam como Descanso.</p>
+        <div class="list" id="f_days"></div>
+      </fieldset>
+      <fieldset class="stp" data-s="4" hidden>
+        <h3>Seu ciclo</h3>
+        <label class="fl">Início do plano<input id="f_start" type="date"></label>
+        <div class="fl">Duração<div class="seg" data-for="f_dur" role="radiogroup" aria-label="Duração"><button type="button" role="radio" data-v="20">20 dias</button><button type="button" role="radio" data-v="30">30 dias</button><button type="button" role="radio" data-v="60">60 dias</button></div><input type="hidden" id="f_dur" value="20"></div>
+        <label class="fl">Refeição livre<select id="f_ldia"><option value="">Nenhuma</option><option value="1">Segunda</option><option value="2">Terça</option><option value="3">Quarta</option><option value="4">Quinta</option><option value="5">Sexta</option><option value="6">Sábado</option><option value="0">Domingo</option></select></label>
+        <div class="fl" id="f_lrefw">No lugar de qual refeição<div class="seg" data-for="f_lref" role="radiogroup" aria-label="Refeição livre"><button type="button" role="radio" data-v="a">Almoço</button><button type="button" role="radio" data-v="j">Jantar</button></div><input type="hidden" id="f_lref" value="a"></div>
+      </fieldset>
+      <fieldset class="stp" data-s="5" hidden>
+        <h3>Sua saúde</h3>
+        <p class="note">Marque o que vale para você. Algumas situações pedem acompanhamento de um profissional.</p>
+        <label class="opt"><input type="checkbox" id="f_glp1"><span>Uso remédio para emagrecer (Ozempic, Mounjaro, Wegovy ou parecido)</span></label>
+        <label class="opt"><input type="checkbox" id="f_gest"><span>Estou grávida ou amamentando</span></label>
+        <label class="opt"><input type="checkbox" id="f_cond"><span>Tenho diabetes, doença nos rins, no coração, ou já tive transtorno alimentar</span></label>
+        <p class="note" style="margin:0">O Foco Fit é uma ferramenta de acompanhamento com um cardápio de exemplo, feita para amigos e família. Ele não substitui um nutricionista nem um médico.</p>
+      </fieldset>
+      <div class="warn" id="ferr" hidden role="alert"></div>
+      <div class="stnav"><button class="ghost" type="button" id="fback" hidden>Voltar</button><button class="go" type="submit" id="fsave">Continuar</button></div>
       </div>
-      <div class="box">
-        <h3 class="step"><i>3</i>Treinos da semana</h3>
-        <div class="days" id="f_days"></div>
-      </div>
-      <div class="box">
-        <h3 class="step"><i>4</i>Ciclo e refeição livre</h3>
-        <div class="fg">
-          <label>Início do plano<input id="f_start" type="date"></label>
-          <label>Duração<select id="f_dur"><option value="20">20 dias</option><option value="30">30 dias</option><option value="60">60 dias</option></select></label>
-          <label>Refeição livre (dia)<select id="f_ldia"><option value="">Nenhuma</option><option value="1">Segunda</option><option value="2">Terça</option><option value="3">Quarta</option><option value="4">Quinta</option><option value="5">Sexta</option><option value="6">Sábado</option><option value="0">Domingo</option></select></label>
-          <label>Refeição livre (qual)<select id="f_lref"><option value="a">Almoço</option><option value="j">Jantar</option></select></label>
-        </div>
-      </div>
-      <div class="box">
-        <h3 class="step"><i>5</i>Saúde</h3>
-        <label class="chk2"><input type="checkbox" id="f_glp1"> Uso remédio para emagrecer (Ozempic, Mounjaro, Wegovy ou parecido)</label>
-        <label class="chk2"><input type="checkbox" id="f_gest"> Estou grávida ou amamentando</label>
-        <label class="chk2"><input type="checkbox" id="f_cond"> Tenho diabetes, doença nos rins, no coração, ou já tive transtorno alimentar</label>
-      </div>
-      <div class="warn" id="ferr" hidden></div>
-      <p class="note" style="margin:0">O Foco Fit é uma ferramenta de acompanhamento com um cardápio de exemplo, feita para amigos e família. Ele não substitui um nutricionista nem um médico.</p>
-      <div class="acts"><button class="go" type="submit" id="fsave">Criar meu plano</button><button class="ghost" type="button" id="fcancel" hidden>Cancelar</button></div>
     </form>
   </div>
 </section>
@@ -387,7 +440,7 @@ main{display:grid;gap:16px}
     </div>
   </div>
 </section>
-<p class="note wrap" id="save" style="padding-top:0;text-align:right">Carregando…</p>
+<p class="sr" id="save" aria-live="polite"></p>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -473,7 +526,7 @@ function render(){
   for(const t of ["dia","treinos","compras","plano"])$("v"+t).hidden=!!editing||!p||tab!==t;
   document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===tab));
   $("who").innerHTML=A.profiles.map(x=>`<button data-p="${esc(x.id)}" aria-pressed="${x.id===A.cur&&!editing}">${esc(x.nome||"Sem nome")}</button>`).join("")+(A.profiles.length?`<button data-p="+" aria-pressed="${!!editing&&editing==="new"}">+ Pessoa</button>`:"");
-  if(!p){$("title").textContent="Plano 20 dias";$("sub").textContent="Comece pelo cadastro abaixo.";return}
+  if(!p){$("title").textContent="Foco Fit";$("sub").textContent="Vamos montar o seu plano.";return}
   const c=calc(p);
   $("title").textContent="Foco Fit";
   const nT=dayN(TODAY);
@@ -582,15 +635,38 @@ function renderPlan(p,c){
 function fillForm(p){
   const cyc=editing==="cycle";
   $("stitle").textContent=cyc?"Novo ciclo":p?"Editar cadastro":A.profiles.length?"Nova pessoa":"Cadastro";
-  $("fsave").textContent=cyc?"Começar novo ciclo":p?"Salvar alterações":"Criar plano";
+  finLbl=cyc?"Começar novo ciclo":p?"Salvar alterações":"Criar meu plano";
   setGoal(p?(cyc?(p.goal==="perder"?"manter":p.goal):p.goal):"perder");
-  $("fres").hidden=!cyc;if(cyc)$("fres").innerHTML=resultHTML(p);
+  if(cyc)$("fres").innerHTML=resultHTML(p);
   $("fcancel").hidden=!A.profiles.length;
   $("f_nome").value=p?p.nome:"";$("f_sexo").value=p?p.sexo:"m";$("f_idade").value=p?p.idade:"";$("f_alt").value=p?p.alt:"";$("f_peso").value=p?(cyc?lastKg(p):p.peso):"";
   $("f_job").value=p?p.job:"s";$("f_ldia").value=p?p.ldia:"";$("f_lref").value=p?p.lref:"a";$("f_start").value=p&&!cyc?p.start:TODAY;$("f_dur").value=p?String(p.dur):"20";
   $("f_glp1").checked=p?p.glp1:false;$("f_gest").checked=false;$("f_cond").checked=false;$("ferr").hidden=true;
-  $("f_days").innerHTML=ORD.map(wd=>`<label class="fl">${WDL[wd]}<select data-wd="${wd}">${MODS.map(m=>`<option${(p?p.sem[wd]:"Descanso")===m?" selected":""}>${m}</option>`).join("")}</select></label>`).join("");
+  $("f_days").innerHTML=ORD.map(wd=>`<label>${WDL[wd]}<select data-wd="${wd}" aria-label="Treino de ${WDL[wd]}">${MODS.map(m=>`<option${(p?p.sem[wd]:"Descanso")===m?" selected":""}>${m}</option>`).join("")}</select></label>`).join("");
+  syncSeg();maxStep=editing==="new"?1:NS;showStep(1);
 }
+// passos do cadastro e botões de escolha
+const NS=5;let step=1,maxStep=1,finLbl="Criar meu plano";
+$("stepbar").innerHTML=Array.from({length:NS},(_,i)=>`<button type="button" data-s="${i+1}" aria-label="Passo ${i+1}"></button>`).join("");
+function showStep(n){step=maxStep<n?(maxStep=n):n;
+  document.querySelectorAll("#form .stp").forEach(f=>f.hidden=+f.dataset.s!==n);
+  document.querySelectorAll("#stepbar button").forEach((b,i)=>{b.classList.toggle("on",i<n);b.disabled=i+1>maxStep;b.setAttribute("aria-current",i+1===n?"step":"false")});
+  $("stepn").textContent="Passo "+n+" de "+NS;
+  $("fback").hidden=n===1;$("fsave").textContent=n<NS?"Continuar":finLbl;
+  $("fres").hidden=!(editing==="cycle"&&n===1);$("ferr").hidden=true;window.scrollTo(0,0)}
+function syncSeg(){document.querySelectorAll("[data-for]").forEach(g=>{const v=$(g.dataset.for).value;g.querySelectorAll("button[data-v]").forEach(b=>b.setAttribute("aria-checked",b.dataset.v===v))});$("f_lrefw").hidden=$("f_ldia").value===""}
+document.querySelectorAll("[data-for]").forEach(g=>g.addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;$(g.dataset.for).value=b.dataset.v;syncSeg()}));
+$("f_ldia").addEventListener("change",syncSeg);
+$("form").addEventListener("change",()=>{$("ferr").hidden=true});
+$("stepbar").addEventListener("click",e=>{const b=e.target.closest("button[data-s]");if(b&&!b.disabled)showStep(+b.dataset.s)});
+$("fback").onclick=()=>showStep(step-1);
+function basics(){
+  const idade=+$("f_idade").value,alt=+$("f_alt").value,peso=+String($("f_peso").value).replace(",",".");
+  if(!(idade>=18&&idade<=80))return idade&&idade<18?"Este app é só para maiores de 18 anos.":"Confira a idade (18 a 80 anos).";
+  if(!(alt>=140&&alt<=215))return "Confira a altura, em centímetros (ex.: 170).";
+  if(!(peso>=40&&peso<=250))return "Confira o peso, em kg.";
+  if(goalSel==="perder"&&peso/((alt/100)**2)<20)return "Pelo peso e altura informados, perder peso não é indicado. Se quiser mudar o corpo, procure um nutricionista para um plano de ganho de massa.";
+  return ""}
 let goalSel="perder";
 function setGoal(g){goalSel=g;document.querySelectorAll("#f_goal button").forEach(b=>b.setAttribute("aria-checked",b.dataset.g===g))}
 $("f_goal").addEventListener("click",e=>{const b=e.target.closest("button[data-g]");if(b)setGoal(b.dataset.g)});
@@ -603,16 +679,14 @@ function resultHTML(p){const k1=lastKg(p),dk=k1-p.peso,c0=firstCm(p),c1=lastOf(p
   return `<b>Resultado do ciclo: ${esc(GOALS[p.goal].n)}</b><div class="res"><div><b class="num">${dk>0?"+":""}${fmt(dk)} kg</b><span>${fmt(p.peso)} → ${fmt(k1)} kg</span></div>${c0&&c1&&nCm(p)>1?`<div><b class="num">${c1-c0>0?"+":""}${fmt(c1-c0)} cm</b><span>cintura</span></div>`:""}<div><b class="num">${full}/${p.dur}</b><span>dias com 4+ refeições</span></div></div><p class="note" style="margin:10px 0 0">Escolha o próximo objetivo abaixo. O peso já vem com o último registro. Depois de secar, 2 a 4 semanas em manutenção ajudam o corpo a firmar o novo peso.</p>`}
 function openSetup(mode){editing=mode;fillForm(mode==="new"?null:P());render();window.scrollTo(0,0)}
 $("form").addEventListener("submit",e=>{
-  e.preventDefault();const err=t=>{$("ferr").innerHTML=t;$("ferr").hidden=false};
+  e.preventDefault();const err=(t,s)=>{if(s&&s!==step)showStep(s);$("ferr").innerHTML=t;$("ferr").hidden=false;$("ferr").scrollIntoView({block:"nearest"})};
+  if(step<NS){if(step===2){const m=basics();if(m)return err(m)}showStep(step+1);return}
   if($("f_gest").checked)return err("<b>Gravidez e amamentação pedem mais calorias e nutrientes, não déficit.</b> Este app não serve para essa fase. Procure seu obstetra ou um nutricionista.");
   if($("f_cond").checked)return err("<b>Com essas condições, a dieta precisa ser ajustada por um profissional.</b> Diabetes e doenças nos rins ou no coração mudam o que é seguro comer, e um plano com contagem de calorias não é indicado para quem já teve transtorno alimentar. Procure um nutricionista ou médico. Se precisar de apoio com transtorno alimentar, procure o CAPS da sua cidade.");
+  const b=basics();if(b)return err(b,2);
   const idade=+$("f_idade").value,alt=+$("f_alt").value,peso=+String($("f_peso").value).replace(",",".");
-  if(!(idade>=18&&idade<=80))return err(idade&&idade<18?"Este app é só para maiores de 18 anos.":"Confira a idade (18 a 80 anos).");
-  if(!(alt>=140&&alt<=215))return err("Confira a altura, em centímetros (ex.: 170).");
-  if(!(peso>=40&&peso<=250))return err("Confira o peso, em kg.");
-  if(goalSel==="perder"&&peso/((alt/100)**2)<20)return err("Pelo peso e altura informados, perder peso não é indicado. Se quiser mudar o corpo, procure um nutricionista para um plano de ganho de massa.");
   const sem=Array(7).fill("Descanso");document.querySelectorAll("#f_days select").forEach(s=>sem[+s.dataset.wd]=MODS.includes(s.value)?s.value:"Descanso");
-  const v={nome:$("f_nome").value.trim().slice(0,24)||"Eu",sexo:$("f_sexo").value==="f"?"f":"m",idade,alt,peso,job:$("f_job").value,sem,glp1:$("f_glp1").checked,
+  const v={nome:$("f_nome").value.trim().slice(0,24)||"Eu",sexo:$("f_sexo").value==="f"?"f":"m",idade,alt,peso,job:["s","l","a"].includes($("f_job").value)?$("f_job").value:"s",sem,glp1:$("f_glp1").checked,
     ldia:$("f_ldia").value,lref:$("f_lref").value==="j"?"j":"a",start:$("f_start").value||TODAY,dur:[20,30,60].includes(+$("f_dur").value)?+$("f_dur").value:20,goal:goalSel};
   if(editing==="new"){const id="p"+Date.now().toString(36);A.profiles.push({id,...v,hist:[]});A.data[id]={days:{},carga:{},log:[]};A.cur=id}
   else{const p=P();if(editing==="cycle"){p.hist.push({goal:p.goal,start:p.start,end:addD(p.start,p.dur-1)<TODAY?addD(p.start,p.dur-1):TODAY,p0:p.peso,p1:lastKg(p),c0:nCm(p)>1?firstCm(p):0,c1:nCm(p)>1?lastOf(p,"cm"):0});if(p.hist.length>20)p.hist.shift()}Object.assign(p,v)}

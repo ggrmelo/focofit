@@ -45,6 +45,11 @@ Respeite também `:root[data-theme=light|dark]`.
 - `.bar`: barra de progresso fina (`.bar.sky` para água).
 - Cada tela começa com um título `h2.pt`. Os números mais importantes ficam no topo; listas e detalhes vêm depois.
 - `.warn`: alerta (borda vermelha).
+- `.seg`: controle segmentado (2 ou 3 opções curtas, ex.: sexo, duração). Use no lugar de `<select>` quando houver até 3 opções. Os botões têm `data-v` e o grupo, `data-for` com o id de um `<input type=hidden>`.
+- `.goals` com `data-for`: opções com título e descrição, com marcador redondo à direita.
+- `.list`: lista estilo ajustes do celular (rótulo à esquerda, valor em verde à direita).
+- `.opt`: linha com caixa de marcar, em card.
+- Cadastro em passos (`.stp`, `.stepbar`, `.stnav`): uma pergunta por tela, botões Voltar e Continuar fixos embaixo no celular.
 - `.go`: botão principal (vermelho, ou verde para ações de ciclo). `.ghost`: botão secundário.
 - `.tabs`: no celular (abaixo de 820 px) vira barra fixa embaixo, com ícone e rótulo. No computador, fica no topo e sem ícone.
 - `.goals`: cards de escolha (radio) do objetivo.
@@ -52,6 +57,13 @@ Respeite também `:root[data-theme=light|dark]`.
 ## Ícones
 
 SVG inline, 24 × 24, `fill="none" stroke="currentColor" stroke-width="2"`, pontas arredondadas, com `aria-hidden="true"`. Nada de emojis como ícones.
+
+## Cara de app
+
+- Cabeçalho verde fixo no topo; abas fixas embaixo no celular.
+- Campos com aparência própria (`appearance:none`), 50 px de altura, para ficarem iguais no iPhone e no Android.
+- Botões encolhem levemente ao toque (`:active`), sem o destaque azul do navegador.
+- Nada de rodapé de site: o aviso "Salvo" é só para leitores de tela.
 
 ## Regras de layout
 
