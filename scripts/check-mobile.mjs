@@ -37,7 +37,12 @@ for (const tema of ["light", "dark"]) {
   await page.click("#fsave"); // com treino e sem dia de musculação: deve mostrar erro
   if (await page.isHidden("#ferr")) erros.push(`[${tema}] pediu treino sem dia de musculação e o cadastro avançou`);
   await page.selectOption('#f_days select[data-wd="1"]', "Musculação");
+  await page.selectOption('#f_days select[data-wd="1"]', "Corrida / caminhada"); // segunda atividade no mesmo dia
   await page.selectOption('#f_days select[data-wd="4"]', "Musculação");
+  await page.selectOption('#f_days select[data-wd="6"]', "Bike");
+  await page.click('#f_days .chip[data-wd="6"]'); // tirar a atividade do sábado
+  const chips = await page.locator("#f_days .chip").count();
+  if (chips !== 3) erros.push(`[${tema}] semana do cadastro: esperava 3 atividades, achei ${chips}`);
   await page.screenshot({ path: join(out, `${tema}-0-cadastro-4.png`) });
   await page.click("#fsave");
   await page.selectOption("#f_ldia", "6");

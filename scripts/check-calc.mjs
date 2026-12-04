@@ -14,14 +14,16 @@ if (!goals || start < 0 || end < 0) {
 const r10 = x => Math.round(x / 10) * 10, r5 = x => Math.round(x / 5) * 5, cl = (x, a, b) => Math.min(b, Math.max(a, x));
 const calc = new Function("r10", "r5", "cl", goals[0] + html.slice(start, end) + "\nreturn calc;")(r10, r5, cl);
 
-const D = "Descanso";
+// sem: 7 listas de atividades (domingo a sábado); lista vazia é descanso
+const D = [];
 const base = { sem: Array(7).fill(D), job: "s" };
 // [descrição, perfil, kcal esperada, proteína esperada (g)]
 const CASOS = [
-  ["Homem 32a 185cm 96kg, 4 treinos, perder", { ...base, sexo: "m", idade: 32, alt: 185, peso: 96, goal: "perder", sem: [D, "Beach tennis", "Jiu-jitsu / luta", "Beach tennis", "Jiu-jitsu / luta", D, D] }, 2030, 166],
+  ["Homem 32a 185cm 96kg, 4 treinos, perder", { ...base, sexo: "m", idade: 32, alt: 185, peso: 96, goal: "perder", sem: [D, ["Beach tennis"], ["Jiu-jitsu / luta"], ["Beach tennis"], ["Jiu-jitsu / luta"], D, D] }, 2030, 166],
+  ["Mesmo homem, 6 atividades (2 dias com duas), perder", { ...base, sexo: "m", idade: 32, alt: 185, peso: 96, goal: "perder", sem: [D, ["Beach tennis", "Musculação"], ["Jiu-jitsu / luta"], ["Beach tennis", "Musculação"], ["Jiu-jitsu / luta"], D, D] }, 2160, 166],
   ["Mulher 35a 165cm 72kg, sem treino, perder", { ...base, sexo: "f", idade: 35, alt: 165, peso: 72, goal: "perder" }, 1270, 130],
   ["Mulher 25a 160cm 52kg, sem treino, perder (piso 1.200)", { ...base, sexo: "f", idade: 25, alt: 160, peso: 52, goal: "perder" }, 1200, 94],
-  ["Homem 28a 175cm 70kg, 3 musculação, ganhar", { ...base, sexo: "m", idade: 28, alt: 175, peso: 70, goal: "ganhar", sem: [D, "Musculação", D, "Musculação", D, "Musculação", D] }, 2440, 126],
+  ["Homem 28a 175cm 70kg, 3 musculação, ganhar", { ...base, sexo: "m", idade: 28, alt: 175, peso: 70, goal: "ganhar", sem: [D, ["Musculação"], D, ["Musculação"], D, ["Musculação"], D] }, 2440, 126],
 ];
 
 let falhas = 0;

@@ -150,6 +150,14 @@ input::placeholder{color:var(--mut);opacity:.7}
 .list label:first-child{border-top:0}
 .list select{height:44px;border:0;background-color:transparent;text-align:right;text-align-last:right;color:var(--leaf);font-weight:600;padding-left:0}
 .list select:focus{box-shadow:none}
+.dayr{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;gap:10px;min-height:58px;padding:7px 0;border-top:1px solid var(--line)}
+.dayr:first-child{border-top:0}
+.acts2{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 6px 0 12px;border-radius:18px;border:0;background:var(--leafs);color:var(--leaf);font-weight:600;font-size:14px}
+.chip span{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;font-size:18px;line-height:1}
+.chip:hover span{background:var(--card)}
+.restt{color:var(--mut);font-weight:600;padding-right:4px}
+.list select.addact{width:auto;max-width:100%;height:36px;color:var(--leaf);font-size:15px;padding-right:30px!important;background-position:right 6px center;background-size:16px}
 .opt{display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:15px;cursor:pointer}
 .opt input{width:24px;height:24px;margin:0}
 .opt:has(input:checked){border-color:var(--leaf);background:var(--leafs)}
@@ -209,7 +217,7 @@ input::placeholder{color:var(--mut);opacity:.7}
       </fieldset>
       <fieldset class="stp" data-s="4" hidden>
         <h3>Sua semana</h3>
-        <p class="note" id="f_daysnote">Escolha o que você faz em cada dia. Dias sem treino ficam como Descanso.</p>
+        <p class="note" id="f_daysnote">Adicione o que você faz em cada dia, até 3 atividades. Dias sem nada ficam como Descanso.</p>
         <div class="list" id="f_days"></div>
       </fieldset>
       <fieldset class="stp" data-s="5" hidden>
@@ -651,11 +659,16 @@ const howOpen=new Set();
 let A={profiles:[],cur:"",data:{},shop:{}};
 let view=TODAY,tab="dia",wk=null,editing=null,timer=null;
 
+// Atividades da semana: 7 listas (domingo a sábado), até 3 atividades por dia, sem repetir. Lista vazia é descanso.
+// Cadastros antigos guardavam uma atividade por dia (texto); são convertidos aqui.
+const MAXA=3;
+function normSem(s){if(!Array.isArray(s)||s.length!==7)return Array.from({length:7},()=>[]);
+  return s.map(d=>{const a=(Array.isArray(d)?d:[d]).filter(x=>x!=="Descanso"&&MODS.includes(x));return [...new Set(a)].slice(0,MAXA)})}
 function norm(o){
   o=JSON.parse(JSON.stringify(o||{}));const out={profiles:[],cur:"",data:{},shop:{}};
   if(Array.isArray(o.profiles))for(const p of o.profiles){if(!p||typeof p.id!=="string")continue;
     out.profiles.push({id:p.id,nome:String(p.nome||"").slice(0,24),sexo:p.sexo==="f"?"f":"m",idade:+p.idade||30,alt:+p.alt||170,peso:+p.peso||70,job:["s","l","a"].includes(p.job)?p.job:"s",
-      sem:Array.isArray(p.sem)&&p.sem.length===7?p.sem.map(x=>MODS.includes(x)?x:"Descanso"):Array(7).fill("Descanso"),
+      sem:normSem(p.sem),
       glp1:!!p.glp1,ldia:p.ldia===""||p.ldia==null?"":String(p.ldia),lref:p.lref==="j"?"j":"a",start:/^\d{4}-\d\d-\d\d$/.test(p.start)?p.start:TODAY,dur:[20,30,60].includes(+p.dur)?+p.dur:20,goal:GOALS[p.goal]?p.goal:"perder",treino:p.treino!==false,local:LOCS[p.local]?p.local:"completa",
       premio:{t:String(p.premio&&p.premio.t||"").slice(0,60),n:Math.round(cl(+(p.premio&&p.premio.n)||0,0,60))},
       hist:Array.isArray(p.hist)?p.hist.filter(h=>h&&GOALS[h.goal]).slice(-20).map(h=>({goal:h.goal,start:String(h.start||""),end:String(h.end||""),p0:+h.p0||0,p1:+h.p1||0,c0:+h.c0||0,c1:+h.c1||0})):[]});
@@ -675,7 +688,8 @@ const dayN=k=>diff(P().start,k)+1;
 // ---- cálculo do plano ----
 function calc(p){
   const bmr=10*p.peso+6.25*p.alt-5*p.idade+(p.sexo==="m"?5:-161);
-  const nTr=p.sem.filter(x=>x!=="Descanso").length;
+  // cada atividade da semana soma 0,045 ao fator (duas no mesmo dia contam duas vezes), até 14 por semana
+  const nTr=Math.min(14,p.sem.reduce((n,d)=>n+d.length,0));
   const act={s:1.2,l:1.3,a:1.45}[p.job]+0.045*nTr;
   const tdee=bmr*act,floor=p.sexo==="m"?1500:1200;
   const G=GOALS[p.goal]||GOALS.perder;const kcal=Math.max(floor,r10(tdee*G.f));
@@ -693,7 +707,7 @@ function calc(p){
 // Cada dia vale até 3 estrelas: refeições (4 ou 5 marcadas), água na meta e check-in respondido.
 // O dia conta como cumprido com 2 estrelas.
 const dOf=(p,k)=>((A.data[p.id]||{}).days||{})[k];
-const wGoal=(p,k,c)=>(c||calc(p)).water+(modOf(p,parse(k).getDay())!=="Descanso"?750:0);
+const wGoal=(p,k,c)=>(c||calc(p)).water+wExtra(p,parse(k).getDay());
 const ckOk=d=>!!(d&&d.c&&d.c.e>=0&&d.c.f>=0&&d.c.s>=0);
 function stars(p,k,c){const d=dOf(p,k);if(!d)return[0,0,0];return[d.m.reduce((a,b)=>a+b,0)>=4?1:0,d.w>=wGoal(p,k,c)?1:0,ckOk(d)?1:0]}
 const dDone=(p,k,c)=>stars(p,k,c).reduce((a,b)=>a+b,0)>=2;
@@ -717,9 +731,13 @@ function meals(p,k){
     bud=r10(bud);const ops=MC.filter(x=>x[1]<=bud+20).slice(-2).reverse().map(x=>x[0]);
     M[i]={n:"Refeição livre",h:M[i].h,d:`Até ~${bud} kcal. Refri zero, sem sobremesa.${ops.length?" Ex. no McDonald's: "+ops.join(" ou ")+".":""}`,k:bud,p:25,free:1}}
   return M}
-const modOf=(p,wd)=>p.sem[wd];
-function musc(p){const out={};let n=0;for(const wd of ORD)if(p.sem[wd]==="Musculação"){out[wd]=n%2?"B":"A";n++}return out}
-function tagOf(p,wd){const m=modOf(p,wd);if(m==="Descanso")return "Dia sem treino";if(m==="Musculação")return "Musculação "+(p.treino?musc(p)[wd]+" ":"")+"hoje";return m+" hoje"}
+const actsOf=(p,wd)=>p.sem[wd]||[];
+const nAct=(p,m)=>p.sem.reduce((n,d)=>n+(m?d.filter(x=>x===m).length:d.length),0);
+// água: +750 ml pela primeira atividade do dia e +500 ml por atividade a mais
+const wExtra=(p,wd)=>{const n=actsOf(p,wd).length;return n?750+500*(n-1):0};
+function musc(p){const out={};let n=0;for(const wd of ORD)if(actsOf(p,wd).includes("Musculação")){out[wd]=n%2?"B":"A";n++}return out}
+function actsTxt(p,wd,mu){return actsOf(p,wd).map(m=>m==="Musculação"&&p.treino?"Musculação "+(mu||musc(p))[wd]:m).join(" + ")}
+function tagOf(p,wd){return actsOf(p,wd).length?actsTxt(p,wd)+" hoje":"Dia sem treino"}
 
 // ---- render ----
 function render(){
@@ -755,9 +773,9 @@ function renderDia(p,c){
   $("kbar").style.width=Math.min(100,k/tot*100)+"%";
   $("s_pr").textContent=pr+" g";$("s_prm").textContent="de "+tpr+" g";
   $("pbar").style.width=Math.min(100,pr/tpr*100)+"%";
-  const tr=modOf(p,wd)!=="Descanso",goal=c.water+(tr?750:0);
+  const tr=actsOf(p,wd).length,goal=c.water+wExtra(p,wd);
   $("wtxt").textContent=fmt(D.w/1000)+" L";
-  $("wmeta").textContent="meta "+fmt(goal/1000)+" L"+(tr?" (com treino)":"");
+  $("wmeta").textContent="meta "+fmt(goal/1000)+" L"+(tr?(tr>1?" ("+tr+" atividades)":" (com treino)"):"");
   $("s_w").textContent=fmt(D.w/1000)+" L";$("s_wm").textContent="de "+fmt(goal/1000)+" L";
   $("wbar").style.width=Math.min(100,D.w/goal*100)+"%";
   $("wlvl").setAttribute("y",176-Math.min(1,D.w/goal)*168);
@@ -782,7 +800,7 @@ function renderCk(p,c,D,wd){
   if(ck.mal)T.push(`<div class="warn"><b>Coma algo agora, beba água e descanse. Hoje, sem treino.</b> Se não melhorar, ou se acontecer de novo, procure atendimento médico.</div>`);
   if(ck.f===2)T.push(pc.f===2?"Fome alta há 2 dias: salada e legumes são à vontade e enchem o prato. Beba água ao longo do dia. Se continuar, vale conversar com um nutricionista.":"Fome alta hoje: capriche na salada e nos legumes, que são à vontade, e beba água.");
   if(ck.s===0)T.push("Sono ruim aumenta a fome. Se der, durma de 7 a 9 horas hoje.");
-  if(ck.e===0)T.push(pc.e===0&&ppc.e===0?"Energia baixa há 3 dias. Se estiver difícil manter a rotina, converse com um nutricionista ou médico.":modOf(p,wd)!=="Descanso"?"Energia baixa em dia de treino: use cargas mais leves hoje.":"Energia baixa: confira se está fazendo todas as refeições principais.");
+  if(ck.e===0)T.push(pc.e===0&&ppc.e===0?"Energia baixa há 3 dias. Se estiver difícil manter a rotina, converse com um nutricionista ou médico.":actsOf(p,wd).length?"Energia baixa em dia de treino: use cargas mais leves hoje.":"Energia baixa: confira se está fazendo todas as refeições principais.");
   $("cktip").innerHTML=T.map(t=>t.startsWith("<div")?t:`<p class="note">${t}</p>`).join("")}
 document.querySelectorAll("[data-ck]").forEach(g=>g.addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;const D=day(view);
   if(!D.c)D.c={e:-1,f:-1,s:-1,mal:0};const v=+b.dataset.v;D.c[g.dataset.ck]=D.c[g.dataset.ck]===v?-1:v;render();save()}));
@@ -814,7 +832,7 @@ function draw(){
 const ro=new ResizeObserver(draw);ro.observe(svg);
 function renderWork(p){
   const g=new Date().getDay(),mu=musc(p);
-  $("wkrow").innerHTML=ORD.map(wd=>{const m=p.sem[wd];return `<div class="${wd===g?"now":""}${m==="Descanso"?" rest":""}"><b>${WDL[wd]}</b>${m==="Musculação"?"Musculação "+mu[wd]:m}</div>`}).join("");
+  $("wkrow").innerHTML=ORD.map(wd=>{const n=actsOf(p,wd).length;return `<div class="${wd===g?"now":""}${n?"":" rest"}"><b>${WDL[wd]}</b>${n?actsTxt(p,wd,mu):"Descanso"}</div>`}).join("");
   const wr=$("wkrow"),nw=wr.querySelector(".now");if(nw&&wr.scrollWidth>wr.clientWidth)wr.scrollLeft=nw.offsetLeft-wr.offsetLeft-16;
   if(!wk)wk=mu[g]||"A";
   $("wktitle").textContent="Treino "+wk+(mu[g]===wk?" · hoje":"");
@@ -846,11 +864,11 @@ function renderShop(){
 function renderPlan(p,c){
   $("ptitle").textContent="Plano de "+(p.nome||"você");
   const def=c.tdee-c.kcal,fat=def*p.dur/7700;
-  const T=[["Meta de calorias",c.kcal.toLocaleString("pt-BR")+" kcal","por dia"],["Proteína",c.prot+" g","por dia"],["Água",fmt(c.water/1000)+" L","+0,75 L em dia de treino"],["Gasto estimado",(Math.round(c.tdee/10)*10).toLocaleString("pt-BR")+" kcal","por dia"]];
+  const T=[["Meta de calorias",c.kcal.toLocaleString("pt-BR")+" kcal","por dia"],["Proteína",c.prot+" g","por dia"],["Água",fmt(c.water/1000)+" L","+0,75 L em dia de treino, +0,5 L por atividade a mais"],["Gasto estimado",(Math.round(c.tdee/10)*10).toLocaleString("pt-BR")+" kcal","por dia"]];
   $("ptiles").innerHTML=T.map(t=>`<div><span>${t[0]}</span><b class="num">${t[1]}</b><small>${t[2]}</small></div>`).join("");
-  const rows=[["Objetivo",GOALS[p.goal].n],["Treino",p.treino?"Montado pelo app, "+LOCS[p.local].toLowerCase():"Só a dieta"],["Treinos e esportes por semana",p.sem.filter(x=>x!=="Descanso").length+""],["Refeição livre",p.ldia===""?"Nenhuma":WDL[+p.ldia]+", "+(p.lref==="a"?"almoço":"jantar")],["Duração",p.dur+" dias, desde "+parse(p.start).toLocaleDateString("pt-BR")]];
+  const rows=[["Objetivo",GOALS[p.goal].n],["Treino",p.treino?"Montado pelo app, "+LOCS[p.local].toLowerCase():"Só a dieta"],["Atividades por semana",nAct(p)+""],["Refeição livre",p.ldia===""?"Nenhuma":WDL[+p.ldia]+", "+(p.lref==="a"?"almoço":"jantar")],["Duração",p.dur+" dias, desde "+parse(p.start).toLocaleDateString("pt-BR")]];
   $("ptab").innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td class="num">${esc(r[1])}</td></tr>`).join("");
-  const nM=p.sem.filter(x=>x==="Musculação").length;
+  const nM=nAct(p,"Musculação");
   $("pexp").textContent=(p.goal==="perder"?`Expectativa: cerca de ${fmt(fat)} kg de gordura em ${p.dur} dias. Na balança, um pouco mais no início, por causa de água.`
     :p.goal==="manter"?"Expectativa: peso estável. Variar 1 kg para cima ou para baixo de um dia para o outro é normal.":
     `Expectativa: ganho de 0,5 a 1 kg por mês, com musculação.${nM<3?" Para ganhar massa, faça musculação pelo menos 3 vezes por semana; hoje o cadastro tem "+nM+".":""}`)+" Cálculo pela fórmula de Mifflin-St Jeor.";
@@ -899,7 +917,7 @@ function fillForm(p){
   $("f_nome").value=p?p.nome:"";$("f_sexo").value=p?p.sexo:"m";$("f_idade").value=p?p.idade:"";$("f_alt").value=p?p.alt:"";$("f_peso").value=p?(cyc?lastKg(p):p.peso):"";
   $("f_job").value=p?p.job:"s";$("f_ldia").value=p?p.ldia:"";$("f_lref").value=p?p.lref:"a";$("f_start").value=p&&!cyc?p.start:TODAY;$("f_dur").value=p?String(p.dur):"20";
   $("f_glp1").checked=p?p.glp1:false;$("f_gest").checked=false;$("f_cond").checked=false;$("ferr").hidden=true;
-  $("f_days").innerHTML=ORD.map(wd=>`<label>${WDL[wd]}<select data-wd="${wd}" aria-label="Treino de ${WDL[wd]}">${MODS.map(m=>`<option${(p?p.sem[wd]:"Descanso")===m?" selected":""}>${m}</option>`).join("")}</select></label>`).join("");
+  fSem=p?p.sem.map(d=>d.slice()):Array.from({length:7},()=>[]);drawDays();
   $("f_treino").value=p&&p.treino===false?"0":"1";$("f_local").value=p?p.local:"completa";
   syncSeg();maxStep=editing==="new"?1:NS;showStep(1);
 }
@@ -913,9 +931,16 @@ function showStep(n){step=maxStep<n?(maxStep=n):n;
   $("fback").hidden=n===1;$("fsave").textContent=n<NS?"Continuar":finLbl;
   $("fres").hidden=!(editing==="cycle"&&n===1);$("ferr").hidden=true;window.scrollTo(0,0)}
 function syncSeg(){document.querySelectorAll("[data-for]").forEach(g=>{const v=$(g.dataset.for).value;g.querySelectorAll("button[data-v]").forEach(b=>b.setAttribute("aria-checked",b.dataset.v===v))});$("f_lrefw").hidden=$("f_ldia").value==="";const t=$("f_treino").value==="1";$("f_localw").hidden=!t;
-  $("f_daysnote").textContent=t?"Marque Musculação nos dias do treino do app (o ideal é 2 ou 3) e também outros esportes e caminhadas. Tudo entra no cálculo das calorias.":"Marque os treinos e esportes que você já faz. Eles entram no cálculo das calorias."}
-function trainChk(){if($("f_treino").value!=="1")return "";const n=[...document.querySelectorAll("#f_days select")].filter(x=>x.value==="Musculação").length;
-  return n?"":"Para o app montar o seu treino, marque Musculação em pelo menos 1 dia (o ideal é 2 ou 3). Ou volte e escolha Só a dieta."}
+  $("f_daysnote").textContent=t?"Adicione Musculação nos dias do treino do app (o ideal é 2 ou 3) e também outros esportes e caminhadas. Pode pôr mais de uma no mesmo dia, até 3. Tudo entra no cálculo das calorias.":"Adicione os treinos e esportes que você já faz, até 3 por dia. Cada um entra no cálculo das calorias."}
+// semana no cadastro: cada dia tem as atividades escolhidas (com botão para tirar) e uma lista para adicionar outra
+let fSem=Array.from({length:7},()=>[]);
+function drawDays(){$("f_days").innerHTML=ORD.map(wd=>{const a=fSem[wd],rest=MODS.filter(m=>m!=="Descanso"&&!a.includes(m));
+  return `<div class="dayr"><b>${WDL[wd]}</b><div class="acts2">${a.length?a.map(m=>`<button type="button" class="chip" data-wd="${wd}" data-rm="${esc(m)}" aria-label="Tirar ${esc(m)} de ${WDL[wd]}">${esc(m)}<span aria-hidden="true">×</span></button>`).join(""):`<span class="restt">Descanso</span>`}
+  ${a.length<MAXA?`<select class="addact" data-wd="${wd}" aria-label="Adicionar atividade em ${WDL[wd]}"><option value="">${a.length?"+ Outra":"+ Adicionar"}</option>${rest.map(m=>`<option>${m}</option>`).join("")}</select>`:""}</div></div>`}).join("")}
+$("f_days").addEventListener("change",e=>{const s=e.target.closest("select.addact");if(!s||!MODS.includes(s.value))return;const d=fSem[+s.dataset.wd];if(d.length<MAXA&&!d.includes(s.value))d.push(s.value);drawDays();$("f_days").querySelector(`select[data-wd="${s.dataset.wd}"],.chip[data-wd="${s.dataset.wd}"]`)?.focus()});
+$("f_days").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const wd=+b.dataset.wd;fSem[wd]=fSem[wd].filter(m=>m!==b.dataset.rm);drawDays();$("f_days").querySelector(`[data-wd="${wd}"]`)?.focus()});
+function trainChk(){if($("f_treino").value!=="1")return "";const n=fSem.filter(d=>d.includes("Musculação")).length;
+  return n?"":"Para o app montar o seu treino, adicione Musculação em pelo menos 1 dia (o ideal é 2 ou 3). Ou volte e escolha Só a dieta."}
 document.querySelectorAll("[data-for]").forEach(g=>g.addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;$(g.dataset.for).value=b.dataset.v;syncSeg()}));
 $("f_ldia").addEventListener("change",syncSeg);
 $("form").addEventListener("change",()=>{$("ferr").hidden=true});
@@ -947,7 +972,7 @@ $("form").addEventListener("submit",e=>{
   const b=basics();if(b)return err(b,2);
   const tc=trainChk();if(tc)return err(tc,4);
   const idade=+$("f_idade").value,alt=+$("f_alt").value,peso=+String($("f_peso").value).replace(",",".");
-  const sem=Array(7).fill("Descanso");document.querySelectorAll("#f_days select").forEach(s=>sem[+s.dataset.wd]=MODS.includes(s.value)?s.value:"Descanso");
+  const sem=normSem(fSem);
   const v={nome:$("f_nome").value.trim().slice(0,24)||"Eu",sexo:$("f_sexo").value==="f"?"f":"m",idade,alt,peso,job:["s","l","a"].includes($("f_job").value)?$("f_job").value:"s",sem,glp1:$("f_glp1").checked,
     ldia:$("f_ldia").value,lref:$("f_lref").value==="j"?"j":"a",start:$("f_start").value||TODAY,dur:[20,30,60].includes(+$("f_dur").value)?+$("f_dur").value:20,goal:goalSel,treino:$("f_treino").value==="1",local:LOCS[$("f_local").value]?$("f_local").value:"completa"};
   if(editing==="new"){const id="p"+Date.now().toString(36);A.profiles.push({id,...v,premio:{t:"",n:0},hist:[]});A.data[id]={days:{},carga:{},log:[]};A.cur=id}
