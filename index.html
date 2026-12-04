@@ -381,6 +381,11 @@ main{display:grid;gap:16px}
 .howb svg{width:20px;height:20px}
 .how{grid-column:1/-1;display:grid;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 12px 4px}
 .how svg{width:100%;max-width:340px;height:auto;aspect-ratio:200/160;justify-self:center}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pair figure{margin:0;display:grid;gap:2px;justify-items:center}
+.pair svg{width:100%;height:190px}
+.pair figure{align-content:end}
+.pair figcaption{font-weight:700;font-size:14px;color:var(--leaf)}
 .how ul{margin:0;padding-left:18px;font-size:15px;color:var(--ink)}
 .how li{margin:0 0 8px}
 @media(min-width:600px){.how{grid-template-columns:minmax(0,300px) minmax(0,1fr);align-items:center;gap:16px}}
@@ -533,11 +538,11 @@ const MC=[["Cheeseburger + batata pequena",462],["Chicken Jr + batata pequena",5
 const LOCS={completa:"Academia completa",condominio:"Academia de condomínio",casa:"Em casa"};
 const WK={
  completa:{A:[["a1","Agachamento goblet","3 × 12","Halter ou kettlebell junto ao peito. Também vale o leg press.","a1"],["a2","Supino reto com barra","3 × 10","No banco reto. Sem barra livre: halteres ou máquina.","a2"],["a3","Remada sentada no cabo","3 × 10","Triângulo ou barra. Sem cabo: máquina de remada.","a3"],["a4","Elevação lateral","3 × 12","Halteres ou cabo, com peso leve.","a4"],["a5","Prancha","3 × 30–45 s","Abdômen firme, quadril alinhado.","a5"]],
-  B:[["b1","Afundo ou búlgaro","3 × 10 por perna","Com halteres. No búlgaro, o pé de trás fica num banco.","b1"],["b2","Stiff com barra","3 × 10","Ou com halteres.","b2"],["b3","Puxada na polia alta","3 × 10","Barra aberta. Ou barra fixa assistida.","b3"],["b4","Flexão de braço","3 × 12","Ou crucifixo na máquina (voador).","b4"],["b5","Rosca + tríceps","2 × 12 cada","Rosca com halteres; tríceps francês com halter ou na polia.","b5"]]},
+  B:[["b1","Afundo ou búlgaro","3 × 10 por perna","Com halteres. No búlgaro, o pé de trás fica num banco.","b1"],["b2","Stiff com barra","3 × 10","Ou com halteres.","b2"],["b3","Puxada na polia alta","3 × 10","Barra aberta. Ou barra fixa assistida.","b3"],["b4","Flexão de braço","3 × 12","Ou crucifixo na máquina (voador).","b4"],["b5","Rosca + tríceps na polia","2 × 12 cada","Rosca com halteres. Tríceps: empurre a barra ou a corda da polia para baixo.","b5"]]},
  condominio:{A:[["a1","Agachamento goblet","3 × 12","Segure um halter junto ao peito.","a1"],["a2","Supino com halteres","3 × 10","No banco reto. Sem banco: deitado no chão.","a2h"],["a3","Remada curvada com halteres","3 × 10","Tronco inclinado e costas retas.","rc"],["a4","Elevação lateral","3 × 12","Halteres leves.","a4"],["a5","Prancha","3 × 30–45 s","Abdômen firme, quadril alinhado.","a5"]],
-  B:[["b1","Afundo ou búlgaro","3 × 10 por perna","Com halteres. No búlgaro, o pé de trás fica no banco.","b1"],["b2","Stiff com halteres","3 × 10","Halteres rentes às pernas.","b2"],["b3","Remada unilateral no banco","3 × 10 por braço","Joelho e mão apoiados no banco. Puxe o halter até a cintura.","ru"],["b4","Flexão de braço","3 × 12","Ficou fácil? Pés apoiados no banco.","b4"],["b5","Rosca + tríceps","2 × 12 cada","Com halteres.","b5"]]},
+  B:[["b1","Afundo ou búlgaro","3 × 10 por perna","Com halteres. No búlgaro, o pé de trás fica no banco.","b1"],["b2","Stiff com halteres","3 × 10","Halteres rentes às pernas.","b2"],["b3","Remada unilateral no banco","3 × 10 por braço","Joelho e mão apoiados no banco. Puxe o halter até a cintura.","ru"],["b4","Flexão de braço","3 × 12","Ficou fácil? Pés apoiados no banco.","b4"],["b5","Rosca + tríceps coice","2 × 12 cada","Com halteres, um exercício depois do outro.","b5c"]]},
  casa:{A:[["a1","Agachamento livre","3 × 15","Braços à frente para equilibrar. Ficou fácil? Segure uma mochila com peso.","a1c"],["a2","Flexão de braço","3 × 10","Ficou difícil? Apoie os joelhos no chão ou as mãos num sofá.","b4"],["a3","Remada curvada com mochila","3 × 12","Mochila com livros ou garrafas, segurando pelas alças.","rc"],["a4","Elevação lateral com garrafas","3 × 15","Garrafas de água cheias.","a4"],["a5","Prancha","3 × 30–45 s","Abdômen firme, quadril alinhado.","a5"]],
-  B:[["b1","Afundo","3 × 12 por perna","Sem peso no começo. Depois, com mochila.","b1c"],["b2","Ponte de glúteo","3 × 15","Deitado, joelhos dobrados. Suba o quadril e aperte o glúteo por 1 s.","pg"],["b3","Puxada com elástico","3 × 12","Elástico preso no alto da porta. Puxe até o peito.","pe"],["b4","Flexão inclinada","3 × 10","Mãos num banco, sofá ou mesa firme.","b4"],["b5","Rosca + tríceps com garrafas","2 × 15 cada","Garrafas de 2 L ou galão de água.","b5"]]}};
+  B:[["b1","Afundo","3 × 12 por perna","Sem peso no começo. Depois, com mochila.","b1c"],["b2","Ponte de glúteo","3 × 15","Deitado, joelhos dobrados. Suba o quadril e aperte o glúteo por 1 s.","pg"],["b3","Puxada com elástico","3 × 12","Elástico preso no alto da porta. Puxe até o peito.","pe"],["b4","Flexão inclinada","3 × 10","Mãos num banco, sofá ou mesa firme.","b4"],["b5","Rosca + tríceps coice com garrafas","2 × 15 cada","Garrafas de 2 L ou galão de água.","b5c"]]}};
 
 // ---- animações dos exercícios (boneco desenhado aqui, sem imagens externas) ----
 // Ângulos em graus: 0 = para cima, 90 = para a direita, 180 = para baixo, 270 = para a esquerda.
@@ -562,10 +567,12 @@ function hpose(q){
     P.arms.push([s0,e,w])});
   return P}
 const hl=(p,c,w,o)=>`<polyline points="${p.map(x=>x[0].toFixed(1)+","+x[1].toFixed(1)).join(" ")}" fill="none" style="stroke:${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${o?` opacity="${o}"`:""}/>`;
-const hdb=(w,v)=>v?`<rect x="${(w[0]-3.5).toFixed(1)}" y="${(w[1]-7).toFixed(1)}" width="7" height="14" rx="2" style="fill:var(--ink)"/>`:`<rect x="${(w[0]-7).toFixed(1)}" y="${(w[1]-4).toFixed(1)}" width="14" height="8" rx="2.5" style="fill:var(--ink)"/>`;
+const hdb=(w,v)=>v?`<rect x="${(w[0]-4.5).toFixed(1)}" y="${(w[1]-9).toFixed(1)}" width="9" height="18" rx="2.5" style="fill:var(--ink)"/>`:`<rect x="${(w[0]-9).toFixed(1)}" y="${(w[1]-5).toFixed(1)}" width="18" height="10" rx="3" style="fill:var(--ink)"/>`;
 // equipamento: [atrás do boneco, na frente]
 const HEQ={
   halter:P=>["",hdb(P.arms[0][2])],
+  halterV:P=>["",hdb(P.arms[0][2],1)],
+  polia:P=>[`<circle cx="132" cy="8" r="6" style="fill:var(--line)"/>`,`<path d="M${P.arms[0][2][0].toFixed(1)} ${P.arms[0][2][1].toFixed(1)}L132 8" style="stroke:var(--mut)" stroke-width="1.5"/><rect x="${(P.arms[0][2][0]-2.5).toFixed(1)}" y="${(P.arms[0][2][1]-7).toFixed(1)}" width="5" height="14" rx="2" style="fill:var(--ink)"/>`],
   goblet:P=>["",`<rect x="${(P.arms[0][2][0]-4).toFixed(1)}" y="${(P.arms[0][2][1]-9).toFixed(1)}" width="9" height="18" rx="3" style="fill:var(--ink)"/>`],
   supino:P=>[`<rect x="50" y="111" width="92" height="7" rx="3" style="fill:var(--line)"/><path d="M60 118v29M132 118v29" style="stroke:var(--line)" stroke-width="5"/>`,`<circle cx="${P.arms[0][2][0].toFixed(1)}" cy="${P.arms[0][2][1].toFixed(1)}" r="10" fill="none" style="stroke:var(--ink)" stroke-width="4"/>`],
   remada:P=>[`<rect x="38" y="119" width="44" height="28" rx="4" style="fill:var(--line)"/><path d="M132 120v27" style="stroke:var(--line)" stroke-width="5"/><circle cx="186" cy="104" r="6" style="fill:var(--line)"/><path d="M186 104V147" style="stroke:var(--line)" stroke-width="4"/>`,
@@ -586,7 +593,7 @@ function hsvg(id,q,ghost){
   g+=arm(P.arms[1],fc,fo)+leg(P.legs[1],fc,fo);
   g+=hl([P.hip,P.sh],"var(--leaf)",11);
   if(fr)g+=hl([[P.sh[0]-11,P.sh[1]+3],[P.sh[0]+11,P.sh[1]+3]],"var(--leaf)",8)+hl([[P.hip[0]-6,P.hip[1]],[P.hip[0]+6,P.hip[1]]],"var(--leaf)",9);
-  g+=leg(P.legs[0],"var(--leaf)")+arm(P.arms[0],"var(--leaf)")+E[1];
+  g+=hl(P.legs[0],"var(--bg)",13)+leg(P.legs[0],"var(--leaf)")+hl(P.arms[0],"var(--bg)",12)+arm(P.arms[0],"var(--leaf)")+E[1];
   g+=`<circle cx="${P.head[0].toFixed(1)}" cy="${P.head[1].toFixed(1)}" r="9" style="fill:var(--leaf)"/>`;
   if(q.lbl)g+=`<text x="10" y="20" style="fill:var(--mut);font:600 12px Figtree,sans-serif">${q.lbl}</text>`;
   return ghost?`<g opacity=".28">${g}</g>`:g}
@@ -624,9 +631,13 @@ const HOW={
     t:["Elástico preso no alto da porta, bem firme.","Puxe até a altura do peito, levando os cotovelos para baixo e para trás.","Volte devagar, sem deixar o elástico puxar você."]},
   b1c:{eq:"chao",k:[[{hip:[95,92],tr:0,legs:[{a:[121,143]},{a:[70,138],ft:150}],arms:[{ua:180,fa:180}]},400,1800],[{hip:[93,117],tr:0,legs:[{a:[121,143]},{a:[70,138],ft:150}],arms:[{ua:180,fa:180}]},250,1200]],
     t:["Passo longo e tronco reto, mãos na cintura ou soltas.","Desça até o joelho de trás quase encostar no chão.","Empurre com o pé da frente para voltar."]},
-  b5:{eq:"halter",k:[[{...ST,lbl:"Rosca"},300,1000],[{...ST,arms:[{ua:176,fa:22}],lbl:"Rosca"},200,1500],[{...ST,lbl:"Rosca"},500,900],
-    [{...ST,arms:[{ua:2,fa:4}],lbl:"Tríceps"},200,1500],[{...ST,arms:[{ua:356,fa:205}],lbl:"Tríceps"},200,1000],[{...ST,arms:[{ua:2,fa:4}],lbl:"Tríceps"},500,900]],
-    t:["Rosca: cotovelos colados ao corpo. Suba e desça sem balançar.","Tríceps: cotovelos apontados para cima. Desça o peso atrás da cabeça e estenda."]}};
+  b5:{pair:[["b5r","Rosca"],["b5p","Tríceps na polia"]],
+    t:["Rosca: cotovelos colados ao corpo e parados. Só o antebraço sobe e desce, sem balançar.","Tríceps na polia: cotovelos colados ao corpo. Empurre a barra para baixo até esticar os braços e volte devagar até a altura do peito."]},
+  b5c:{pair:[["b5r","Rosca"],["b5k","Tríceps coice"]],
+    t:["Rosca: cotovelos colados ao corpo e parados. Só o antebraço sobe e desce, sem balançar.","Tríceps coice: joelho e mão apoiados no banco, braço colado ao corpo e parado. Estenda o antebraço para trás e volte devagar."]},
+  b5r:{eq:"halter",k:[[{...ST,arms:[{ua:176,fa:178}]},300,1000],[{...ST,arms:[{ua:174,fa:28}]},300,1600]]},
+  b5p:{eq:"polia",k:[[{...ST,tr:8,arms:[{ua:178,fa:62}]},300,1000],[{...ST,tr:8,arms:[{ua:180,fa:176}]},300,1600]]},
+  b5k:{vb:"28 50 104 104",eq:"ru",k:[[{hip:[70,95],tr:82,legs:[{a:[84,143]},{th:176,sh:270,ft:270}],arms:[{ua:292,fa:180},{w:[116,118],b:-1}]},300,1000],[{hip:[70,95],tr:82,legs:[{a:[84,143]},{th:176,sh:270,ft:270}],arms:[{ua:292,fa:294},{w:[116,118],b:-1}]},400,1500]]}};
 const RM=matchMedia("(prefers-reduced-motion: reduce)");
 function howAt(id,ms){const K=HOW[id].k,tot=K.reduce((a,x)=>a+x[1]+x[2],0);let t=ms%tot;
   for(let i=0;i<K.length;i++){const[q,h,m]=K[i];if(t<h)return q;t-=h;if(t<m){const u=t/m,e=u<.5?2*u*u:1-(-2*u+2)**2/2;return hmix(q,K[(i+1)%K.length][0],e)}t-=m}return K[0][0]}
@@ -811,7 +822,7 @@ function renderWork(p){
   document.querySelectorAll(".ab button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.w===wk));
   const WL=WK[p.local][wk],D=PD().days[TODAY],done=D&&Array.isArray(D.x)?D.x:[],car=PD().carga;
   $("exlist").innerHTML=WL.map(e=>{const on=done.includes(e[0]);
-    return `<div class="ex${on?" on":""}"><button class="chk" data-x="${e[0]}" aria-pressed="${on}" aria-label="Feito: ${e[1]}">✓</button><div><div class="mt">${e[1]} <span class="s">${e[2]}</span></div><div class="md">${e[3]}</div><button class="howb" data-h="${e[0]}" aria-expanded="${howOpen.has(e[0])}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${howOpen.has(e[0])?'<path d="M6 15l6-6 6 6"/>':'<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/>'}</svg>${howOpen.has(e[0])?"Fechar":"Ver execução"}</button></div><label>Carga<input data-c="${e[0]}" value="${esc(car[e[0]]||"")}" placeholder="kg" inputmode="decimal" maxlength="20"></label>${howOpen.has(e[0])?`<div class="how"><svg viewBox="0 0 200 160" data-h="${e[4]}" role="img" aria-label="Animação: ${e[1]}"></svg><ul>${HOW[e[4]].t.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:""}</div>`}).join("");
+    return `<div class="ex${on?" on":""}"><button class="chk" data-x="${e[0]}" aria-pressed="${on}" aria-label="Feito: ${e[1]}">✓</button><div><div class="mt">${e[1]} <span class="s">${e[2]}</span></div><div class="md">${e[3]}</div><button class="howb" data-h="${e[0]}" aria-expanded="${howOpen.has(e[0])}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${howOpen.has(e[0])?'<path d="M6 15l6-6 6 6"/>':'<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/>'}</svg>${howOpen.has(e[0])?"Fechar":"Ver execução"}</button></div><label>Carga<input data-c="${e[0]}" value="${esc(car[e[0]]||"")}" placeholder="kg" inputmode="decimal" maxlength="20"></label>${howOpen.has(e[0])?`<div class="how">${HOW[e[4]].pair?`<div class="pair">${HOW[e[4]].pair.map(x=>`<figure><svg viewBox="${HOW[x[0]].vb||"50 0 100 160"}" data-h="${x[0]}" role="img" aria-label="Animação: ${x[1]}"></svg><figcaption>${x[1]}</figcaption></figure>`).join("")}</div>`:`<svg viewBox="0 0 200 160" data-h="${e[4]}" role="img" aria-label="Animação: ${e[1]}"></svg>`}<ul>${HOW[e[4]].t.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:""}</div>`}).join("");
   howStart();
   const n=WL.filter(e=>done.includes(e[0])).length;
   $("exdone").textContent=n===WL.length?"Completo hoje":n+" de "+WL.length+" feitos hoje";
