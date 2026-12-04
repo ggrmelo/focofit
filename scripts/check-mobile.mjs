@@ -1,0 +1,46 @@
+// Abre o app em tamanho de celular, faz um cadastro de teste, marca uma refeição,
+// passa por todas as abas e salva prints em .screenshots/. Também lista erros do console.
+// Uso: com o servidor rodando (npm run serve), rode: node scripts/check-mobile.mjs [url]
+import { chromium } from "playwright";
+import { mkdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { join } from "node:path";
+
+const url = process.argv[2] || "http://localhost:5173/";
+const out = join(fileURLToPath(new URL("..", import.meta.url)), ".screenshots");
+mkdirSync(out, { recursive: true });
+
+const browser = await chromium.launch();
+const erros = [];
+for (const tema of ["light", "dark"]) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, colorScheme: tema });
+  const page = await ctx.newPage();
+  page.on("pageerror", e => erros.push(`[${tema}] ${e.message}`));
+  page.on("console", m => { if (m.type() === "error" && !/fonts\.g/.test(m.text())) erros.push(`[${tema}] console: ${m.text()}`); });
+  await page.goto(url);
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: join(out, `${tema}-0-cadastro.png`) });
+  await page.fill("#f_nome", "Teste");
+  await page.selectOption("#f_sexo", "f");
+  await page.fill("#f_idade", "35");
+  await page.fill("#f_alt", "165");
+  await page.fill("#f_peso", "72");
+  await page.selectOption('#f_days select[data-wd="1"]', "Musculação");
+  await page.click("#fsave");
+  await page.waitForTimeout(400);
+  await page.locator("button.meal").first().click();
+  await page.click('[data-w="250"]');
+  await page.screenshot({ path: join(out, `${tema}-1-dia.png`) });
+  for (const [i, t] of [[2, "treinos"], [3, "compras"], [4, "plano"]]) {
+    await page.click(`#tabs button[data-t="${t}"]`);
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: join(out, `${tema}-${i}-${t}.png`) });
+  }
+  const larg = await page.evaluate(() => document.documentElement.scrollWidth);
+  if (larg > 390) erros.push(`[${tema}] a página ficou mais larga que a tela (${larg}px)`);
+  await ctx.close();
+}
+await browser.close();
+console.log(`Prints salvos em ${out}`);
+if (erros.length) { console.log("Problemas encontrados:\n- " + erros.join("\n- ")); process.exit(1); }
+console.log("Nenhum erro encontrado.");
