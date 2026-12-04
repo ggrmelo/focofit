@@ -123,7 +123,7 @@ input::placeholder{color:var(--mut);opacity:.7}
 .sthd .row1{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .sthd .note{margin:0}
 .lnk{border:0;background:none;color:var(--leaf);font-weight:600;min-height:44px;padding:0 4px}
-.stepbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.stepbar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 .stepbar button{height:24px;border:0;padding:0;background:none;display:grid;align-items:center}
 .stepbar button::before{content:"";height:6px;border-radius:6px;background:var(--line)}
 .stepbar button.on::before{background:var(--leaf)}
@@ -195,18 +195,30 @@ input::placeholder{color:var(--mut);opacity:.7}
         </div><input type="hidden" id="f_job" value="s"></div>
       </fieldset>
       <fieldset class="stp" data-s="3" hidden>
-        <h3>Treinos da semana</h3>
-        <p class="note">Escolha o que você faz em cada dia. Dias sem treino ficam como Descanso.</p>
-        <div class="list" id="f_days"></div>
+        <h3>Seu treino</h3>
+        <div class="fl">O que você quer do app?<div class="goals" data-for="f_treino" role="radiogroup" aria-label="O que você quer do app">
+          <button type="button" role="radio" data-v="1"><b>Dieta e treino</b><span>O app monta um treino de musculação para você</span></button>
+          <button type="button" role="radio" data-v="0"><b>Só a dieta</b><span>Você já tem seu treino ou não quer fazer musculação</span></button>
+        </div><input type="hidden" id="f_treino" value="1"></div>
+        <div class="fl" id="f_localw">Onde você vai treinar?<div class="goals" data-for="f_local" role="radiogroup" aria-label="Onde você vai treinar">
+          <button type="button" role="radio" data-v="completa"><b>Academia completa</b><span>Aparelhos, polias, barras e halteres</span></button>
+          <button type="button" role="radio" data-v="condominio"><b>Academia de condomínio</b><span>Halteres, banco e poucos aparelhos</span></button>
+          <button type="button" role="radio" data-v="casa"><b>Em casa</b><span>Peso do corpo, elástico, mochila ou garrafas</span></button>
+        </div><input type="hidden" id="f_local" value="completa"></div>
       </fieldset>
       <fieldset class="stp" data-s="4" hidden>
+        <h3>Sua semana</h3>
+        <p class="note" id="f_daysnote">Escolha o que você faz em cada dia. Dias sem treino ficam como Descanso.</p>
+        <div class="list" id="f_days"></div>
+      </fieldset>
+      <fieldset class="stp" data-s="5" hidden>
         <h3>Seu ciclo</h3>
         <label class="fl">Início do plano<input id="f_start" type="date"></label>
         <div class="fl">Duração<div class="seg" data-for="f_dur" role="radiogroup" aria-label="Duração"><button type="button" role="radio" data-v="20">20 dias</button><button type="button" role="radio" data-v="30">30 dias</button><button type="button" role="radio" data-v="60">60 dias</button></div><input type="hidden" id="f_dur" value="20"></div>
         <label class="fl">Refeição livre<select id="f_ldia"><option value="">Nenhuma</option><option value="1">Segunda</option><option value="2">Terça</option><option value="3">Quarta</option><option value="4">Quinta</option><option value="5">Sexta</option><option value="6">Sábado</option><option value="0">Domingo</option></select></label>
         <div class="fl" id="f_lrefw">No lugar de qual refeição<div class="seg" data-for="f_lref" role="radiogroup" aria-label="Refeição livre"><button type="button" role="radio" data-v="a">Almoço</button><button type="button" role="radio" data-v="j">Jantar</button></div><input type="hidden" id="f_lref" value="a"></div>
       </fieldset>
-      <fieldset class="stp" data-s="5" hidden>
+      <fieldset class="stp" data-s="6" hidden>
         <h3>Sua saúde</h3>
         <p class="note">Marque o que vale para você. Algumas situações pedem acompanhamento de um profissional.</p>
         <label class="opt"><input type="checkbox" id="f_glp1"><span>Uso remédio para emagrecer (Ozempic, Mounjaro, Wegovy ou parecido)</span></label>
@@ -364,7 +376,7 @@ main{display:grid;gap:16px}
 </style>
 <section id="vtreinos" class="wrap" hidden>
   <h2 class="pt">Semana de treinos</h2>
-  <p class="note lead">Hoje está destacado em verde.</p>
+  <p class="note lead" id="wklead">Hoje está destacado em verde.</p>
   <div class="wk" id="wkrow"></div>
   <div class="shophd" style="margin-top:24px"><h3 style="font-size:18px" id="wktitle">Musculação A</h3><div class="ab" role="group" aria-label="Escolher treino"><button data-w="A">Treino A</button><button data-w="B">Treino B</button></div></div>
   <div class="prog"><div class="bar"><i id="exbar"></i></div><span class="note num" id="exdone"></span></div>
@@ -464,8 +476,15 @@ const WD=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"],WDL=["Domingo","Segunda","
 const GOALS={perder:{n:"Perder gordura",f:0.75,pr:1.8},manter:{n:"Manter o peso",f:1,pr:1.6},ganhar:{n:"Ganhar massa",f:1.1,pr:1.8}};
 const MODS=["Descanso","Musculação","Beach tennis","Jiu-jitsu / luta","Corrida / caminhada","Futebol","Natação","Bike","Outro esporte"];
 const MC=[["Cheeseburger + batata pequena",462],["Chicken Jr + batata pequena",520],["Big Mac sozinho",499],["McChicken + batata pequena",574],["McChicken + McFritas média",698],["Quarterão com Queijo + batata pequena",737],["Big Mac + McFritas média",794]];
-const WORK={A:[["a1","Agachamento","3 × 12","Goblet com halter, leg press ou cabo · em casa: agachamento livre"],["a2","Supino","3 × 10","Barra, halteres ou máquina · em casa: flexão de braço"],["a3","Remada","3 × 10","Cabo, halter ou máquina · em casa: mochila com peso"],["a4","Elevação lateral","3 × 12","Halteres ou cabo · em casa: garrafas de água"],["a5","Prancha","3 × 30–45 s","Abdômen firme, quadril alinhado"]],
- B:[["b1","Afundo ou búlgaro","3 × 10 por perna","Pé de trás num banco · comece sem peso"],["b2","Stiff","3 × 10","Halteres, barra ou cabo · em casa: ponte de glúteo"],["b3","Puxada","3 × 10","Polia alta ou barra fixa assistida · em casa: elástico"],["b4","Crucifixo ou flexão","3 × 12","Cabo ou halteres · em casa: flexão inclinada"],["b5","Rosca + tríceps","2 × 12 cada","Halteres ou cabo"]]};
+// Treino por local: [id, nome, séries, como fazer, animação]. O id fica igual entre os locais (guarda carga e check).
+const LOCS={completa:"Academia completa",condominio:"Academia de condomínio",casa:"Em casa"};
+const WK={
+ completa:{A:[["a1","Agachamento goblet","3 × 12","Halter ou kettlebell junto ao peito. Também vale o leg press.","a1"],["a2","Supino reto com barra","3 × 10","No banco reto. Sem barra livre: halteres ou máquina.","a2"],["a3","Remada sentada no cabo","3 × 10","Triângulo ou barra. Sem cabo: máquina de remada.","a3"],["a4","Elevação lateral","3 × 12","Halteres ou cabo, com peso leve.","a4"],["a5","Prancha","3 × 30–45 s","Abdômen firme, quadril alinhado.","a5"]],
+  B:[["b1","Afundo ou búlgaro","3 × 10 por perna","Com halteres. No búlgaro, o pé de trás fica num banco.","b1"],["b2","Stiff com barra","3 × 10","Ou com halteres.","b2"],["b3","Puxada na polia alta","3 × 10","Barra aberta. Ou barra fixa assistida.","b3"],["b4","Flexão de braço","3 × 12","Ou crucifixo na máquina (voador).","b4"],["b5","Rosca + tríceps","2 × 12 cada","Rosca com halteres; tríceps francês com halter ou na polia.","b5"]]},
+ condominio:{A:[["a1","Agachamento goblet","3 × 12","Segure um halter junto ao peito.","a1"],["a2","Supino com halteres","3 × 10","No banco reto. Sem banco: deitado no chão.","a2h"],["a3","Remada curvada com halteres","3 × 10","Tronco inclinado e costas retas.","rc"],["a4","Elevação lateral","3 × 12","Halteres leves.","a4"],["a5","Prancha","3 × 30–45 s","Abdômen firme, quadril alinhado.","a5"]],
+  B:[["b1","Afundo ou búlgaro","3 × 10 por perna","Com halteres. No búlgaro, o pé de trás fica no banco.","b1"],["b2","Stiff com halteres","3 × 10","Halteres rentes às pernas.","b2"],["b3","Remada unilateral no banco","3 × 10 por braço","Joelho e mão apoiados no banco. Puxe o halter até a cintura.","ru"],["b4","Flexão de braço","3 × 12","Ficou fácil? Pés apoiados no banco.","b4"],["b5","Rosca + tríceps","2 × 12 cada","Com halteres.","b5"]]},
+ casa:{A:[["a1","Agachamento livre","3 × 15","Braços à frente para equilibrar. Ficou fácil? Segure uma mochila com peso.","a1c"],["a2","Flexão de braço","3 × 10","Ficou difícil? Apoie os joelhos no chão ou as mãos num sofá.","b4"],["a3","Remada curvada com mochila","3 × 12","Mochila com livros ou garrafas, segurando pelas alças.","rc"],["a4","Elevação lateral com garrafas","3 × 15","Garrafas de água cheias.","a4"],["a5","Prancha","3 × 30–45 s","Abdômen firme, quadril alinhado.","a5"]],
+  B:[["b1","Afundo","3 × 12 por perna","Sem peso no começo. Depois, com mochila.","b1c"],["b2","Ponte de glúteo","3 × 15","Deitado, joelhos dobrados. Suba o quadril e aperte o glúteo por 1 s.","pg"],["b3","Puxada com elástico","3 × 12","Elástico preso no alto da porta. Puxe até o peito.","pe"],["b4","Flexão inclinada","3 × 10","Mãos num banco, sofá ou mesa firme.","b4"],["b5","Rosca + tríceps com garrafas","2 × 15 cada","Garrafas de 2 L ou galão de água.","b5"]]}};
 
 // ---- animações dos exercícios (boneco desenhado aqui, sem imagens externas) ----
 // Ângulos em graus: 0 = para cima, 90 = para a direita, 180 = para baixo, 270 = para a esquerda.
@@ -502,6 +521,9 @@ const HEQ={
   prancha:P=>[`<rect x="20" y="148" width="160" height="4" rx="2" style="fill:var(--line)"/>`,`<path d="M${P.legs[0][2][0].toFixed(1)} ${(P.legs[0][2][1]-11).toFixed(1)}L${P.head[0].toFixed(1)} ${(P.head[1]-11).toFixed(1)}" style="stroke:var(--tom)" stroke-width="2" stroke-dasharray="4 5"/>`],
   puxada:P=>[`<rect x="62" y="119" width="40" height="28" rx="4" style="fill:var(--line)"/><rect x="108" y="96" width="22" height="7" rx="3" style="fill:var(--line)"/><circle cx="86" cy="8" r="6" style="fill:var(--line)"/>`,
     `<path d="M${P.arms[0][2][0].toFixed(1)} ${P.arms[0][2][1].toFixed(1)}L86 8" style="stroke:var(--mut)" stroke-width="1.5"/><circle cx="${P.arms[0][2][0].toFixed(1)}" cy="${P.arms[0][2][1].toFixed(1)}" r="4" style="fill:var(--ink)"/>`],
+  supinoH:P=>[`<rect x="50" y="111" width="92" height="7" rx="3" style="fill:var(--line)"/><path d="M60 118v29M132 118v29" style="stroke:var(--line)" stroke-width="5"/>`,hdb(P.arms[0][2])],
+  ru:P=>[`<rect x="30" y="122" width="100" height="7" rx="3" style="fill:var(--line)"/><path d="M40 129v18M120 129v18" style="stroke:var(--line)" stroke-width="5"/>`,hdb(P.arms[0][2],1)],
+  pe:P=>[`<rect x="158" y="6" width="10" height="145" rx="2" style="fill:var(--line)"/>`,`<path d="M${P.arms[0][2][0].toFixed(1)} ${P.arms[0][2][1].toFixed(1)}L158 14" style="stroke:var(--tom)" stroke-width="2.5"/>`],
   chao:P=>[`<rect x="20" y="148" width="160" height="4" rx="2" style="fill:var(--line)"/>`,""]};
 function hsvg(id,q,ghost){
   const H=HOW[id],P=hpose(q),E=(HEQ[H.eq]||HEQ.chao)(P),fr=q.front;let g="";
@@ -523,7 +545,7 @@ const HOW={
     t:["Escápulas apertadas contra o banco e pés firmes no chão.","Desça até a altura do peito, com os cotovelos a cerca de 45° do corpo.","Empurre para cima sem tirar o quadril do banco."]},
   a3:{eq:"remada",k:[[{hip:[60,110],tr:12,legs:[{a:[124,140]}],arms:[{ua:88,fa:90}]},400,1100],[{hip:[60,110],tr:-2,legs:[{a:[124,140]}],arms:[{ua:205,fa:82}]},300,1700]],
     t:["Costas retas e peito aberto.","Puxe levando os cotovelos para trás, junto do corpo.","Aperte as costas no fim e volte devagar."]},
-  a4:{eq:"lateral",k:[[{front:1,hip:[100,85],tr:0,legs:[{a:[106,143]},{a:[94,143]}],arms:[{ua:172,fa:174},{ua:188,fa:186}]},400,1200],[{front:1,hip:[100,85],tr:0,legs:[{a:[106,143]},{a:[94,143]}],arms:[{ua:92,fa:98},{ua:268,fa:262}]},300,1800]],
+  a4:{eq:"lateral",k:[[{front:1,hip:[100,83],tr:0,legs:[{a:[106,143]},{a:[94,143]}],arms:[{ua:172,fa:174},{ua:188,fa:186}]},400,1200],[{front:1,hip:[100,83],tr:0,legs:[{a:[106,143]},{a:[94,143]}],arms:[{ua:92,fa:98},{ua:268,fa:262}]},300,1800]],
     t:["Cotovelos levemente dobrados.","Suba os braços até a altura dos ombros, não mais que isso.","Sem balançar o corpo: use um peso que dê para controlar."]},
   a5:{eq:"prancha",k:[[{hip:[94,133],tr:78,legs:[{th:258,sh:258,ft:120}],arms:[{ua:180,fa:90}]},2000,0]],
     t:["Antebraços no chão, cotovelos embaixo dos ombros.","Corpo em linha reta, da cabeça aos calcanhares.","Contraia o abdômen e o glúteo, sem deixar o quadril cair."]},
@@ -534,7 +556,21 @@ const HOW={
   b3:{eq:"puxada",k:[[{hip:[86,112],tr:-10,legs:[{th:90,sh:180}],arms:[{ua:6,fa:2}]},400,1100],[{hip:[86,112],tr:-12,legs:[{th:90,sh:180}],arms:[{ua:196,fa:18}]},300,1700]],
     t:["Pegada um pouco mais aberta que os ombros.","Puxe a barra até a parte de cima do peito, levando os cotovelos para baixo.","Tronco levemente inclinado para trás. Suba devagar."]},
   b4:{eq:"chao",k:[[{body:69,legs:[{a:[40,140],ft:165}],arms:[{w:[131,144],b:-1}]},400,1800],[{body:83,legs:[{a:[40,140],ft:165}],arms:[{w:[131,144],b:-1}]},250,1100]],
-    t:["A animação mostra a flexão. Mãos um pouco mais abertas que os ombros.","Corpo reto: desça até o peito chegar perto do chão.","Ficou difícil? Apoie os joelhos no chão ou as mãos num banco."]},
+    t:["Mãos um pouco mais abertas que os ombros.","Corpo reto: desça até o peito chegar perto do chão.","Ficou difícil? Apoie os joelhos no chão ou as mãos num banco."]},
+  a1c:{eq:"chao",k:[[{...ST,arms:[{ua:92,fa:92}]},500,1800],[{...ST,hip:[76,112],tr:32,arms:[{ua:80,fa:80}]},300,1200]],
+    t:["Pés na largura dos ombros, pontas levemente para fora.","Desça levando o quadril para trás, como quem vai sentar numa cadeira.","Calcanhares no chão e peito aberto."]},
+  a2h:{eq:"supinoH",k:[[{hip:[120,105],tr:270,legs:[{th:110,sh:175}],arms:[{ua:2,fa:0}]},400,1800],[{hip:[120,105],tr:270,legs:[{th:110,sh:175}],arms:[{ua:150,fa:350}]},250,1100]],
+    t:["Escápulas apertadas contra o banco e pés firmes no chão.","Desça os halteres até a linha do peito, cotovelos a cerca de 45° do corpo.","Suba juntando levemente os halteres no alto."]},
+  rc:{eq:"halter",k:[[{legs:[{a:[100,143]}],hip:[79,92],tr:62,arms:[{ua:180,fa:180}]},400,1100],[{legs:[{a:[100,143]}],hip:[79,92],tr:62,arms:[{ua:248,fa:180}]},300,1700]],
+    t:["Joelhos levemente dobrados, tronco inclinado e costas retas.","Puxe o peso em direção à cintura, levando os cotovelos para trás.","Desça devagar, sem arredondar as costas."]},
+  ru:{eq:"ru",k:[[{hip:[70,95],tr:82,legs:[{a:[84,143]},{th:176,sh:270,ft:270}],arms:[{ua:180,fa:180},{w:[116,118],b:-1}]},400,1100],[{hip:[70,95],tr:82,legs:[{a:[84,143]},{th:176,sh:270,ft:270}],arms:[{ua:252,fa:180},{w:[116,118],b:-1}]},300,1700]],
+    t:["Joelho e mão do mesmo lado apoiados no banco; costas retas.","Puxe o halter até a cintura, com o cotovelo rente ao corpo.","Desça devagar e troque de lado ao terminar as repetições."]},
+  pg:{eq:"chao",k:[[{hip:[86,145],tr:270,nk:0,legs:[{a:[122,143]}],arms:[{w:[90,146],b:1}]},400,1000],[{hip:[84,122],tr:237,nk:33,legs:[{a:[122,143]}],arms:[{w:[90,146],b:1}]},900,1300]],
+    t:["Deitado de costas, joelhos dobrados e pés no chão.","Suba o quadril até o corpo ficar reto dos ombros aos joelhos.","Aperte o glúteo 1 s lá em cima e desça devagar."]},
+  pe:{eq:"pe",k:[[{...ST,hip:[96,83],legs:[{a:[96,143]}],tr:-6,arms:[{ua:30,fa:28}]},400,1100],[{...ST,hip:[96,83],legs:[{a:[96,143]}],tr:-8,arms:[{ua:200,fa:40}]},300,1700]],
+    t:["Elástico preso no alto da porta, bem firme.","Puxe até a altura do peito, levando os cotovelos para baixo e para trás.","Volte devagar, sem deixar o elástico puxar você."]},
+  b1c:{eq:"chao",k:[[{hip:[95,92],tr:0,legs:[{a:[121,143]},{a:[70,138],ft:150}],arms:[{ua:180,fa:180}]},400,1800],[{hip:[93,117],tr:0,legs:[{a:[121,143]},{a:[70,138],ft:150}],arms:[{ua:180,fa:180}]},250,1200]],
+    t:["Passo longo e tronco reto, mãos na cintura ou soltas.","Desça até o joelho de trás quase encostar no chão.","Empurre com o pé da frente para voltar."]},
   b5:{eq:"halter",k:[[{...ST,lbl:"Rosca"},300,1000],[{...ST,arms:[{ua:176,fa:22}],lbl:"Rosca"},200,1500],[{...ST,lbl:"Rosca"},500,900],
     [{...ST,arms:[{ua:2,fa:4}],lbl:"Tríceps"},200,1500],[{...ST,arms:[{ua:356,fa:205}],lbl:"Tríceps"},200,1000],[{...ST,arms:[{ua:2,fa:4}],lbl:"Tríceps"},500,900]],
     t:["Rosca: cotovelos colados ao corpo. Suba e desça sem balançar.","Tríceps: cotovelos apontados para cima. Desça o peso atrás da cabeça e estenda."]}};
@@ -556,7 +592,7 @@ function norm(o){
   if(Array.isArray(o.profiles))for(const p of o.profiles){if(!p||typeof p.id!=="string")continue;
     out.profiles.push({id:p.id,nome:String(p.nome||"").slice(0,24),sexo:p.sexo==="f"?"f":"m",idade:+p.idade||30,alt:+p.alt||170,peso:+p.peso||70,job:["s","l","a"].includes(p.job)?p.job:"s",
       sem:Array.isArray(p.sem)&&p.sem.length===7?p.sem.map(x=>MODS.includes(x)?x:"Descanso"):Array(7).fill("Descanso"),
-      glp1:!!p.glp1,ldia:p.ldia===""||p.ldia==null?"":String(p.ldia),lref:p.lref==="j"?"j":"a",start:/^\d{4}-\d\d-\d\d$/.test(p.start)?p.start:TODAY,dur:[20,30,60].includes(+p.dur)?+p.dur:20,goal:GOALS[p.goal]?p.goal:"perder",
+      glp1:!!p.glp1,ldia:p.ldia===""||p.ldia==null?"":String(p.ldia),lref:p.lref==="j"?"j":"a",start:/^\d{4}-\d\d-\d\d$/.test(p.start)?p.start:TODAY,dur:[20,30,60].includes(+p.dur)?+p.dur:20,goal:GOALS[p.goal]?p.goal:"perder",treino:p.treino!==false,local:LOCS[p.local]?p.local:"completa",
       hist:Array.isArray(p.hist)?p.hist.filter(h=>h&&GOALS[h.goal]).slice(-20).map(h=>({goal:h.goal,start:String(h.start||""),end:String(h.end||""),p0:+h.p0||0,p1:+h.p1||0,c0:+h.c0||0,c1:+h.c1||0})):[]});
     const x=o.data&&o.data[p.id]||{},days={},src=x.days&&typeof x.days==="object"?x.days:{};
     for(const k in src){const d=src[k]||{};const m=Array.isArray(d.m)?d.m.slice(0,5):[];while(m.length<5)m.push(0);days[k]={m:m.map(v=>v?1:0),w:+d.w||0,x:Array.isArray(d.x)?d.x.filter(v=>typeof v==="string"):[]}}
@@ -605,12 +641,12 @@ function meals(p,k){
   return M}
 const modOf=(p,wd)=>p.sem[wd];
 function musc(p){const out={};let n=0;for(const wd of ORD)if(p.sem[wd]==="Musculação"){out[wd]=n%2?"B":"A";n++}return out}
-function tagOf(p,wd){const m=modOf(p,wd);if(m==="Descanso")return "Dia sem treino";if(m==="Musculação")return "Musculação "+musc(p)[wd]+" hoje";return m+" hoje"}
+function tagOf(p,wd){const m=modOf(p,wd);if(m==="Descanso")return "Dia sem treino";if(m==="Musculação")return "Musculação "+(p.treino?musc(p)[wd]+" ":"")+"hoje";return m+" hoje"}
 
 // ---- render ----
 function render(){
   const p=P();
-  $("vsetup").hidden=!editing;$("tabs").hidden=!!editing||!p;$("gridbox").hidden=!p;
+  $("vsetup").hidden=!editing;$("tabs").hidden=!!editing||!p;if(p&&!p.treino&&tab==="treinos")tab="dia";$("tabs").querySelector('[data-t="treinos"]').hidden=!!p&&!p.treino;$("gridbox").hidden=!p;
   for(const t of ["dia","treinos","compras","plano"])$("v"+t).hidden=!!editing||!p||tab!==t;
   document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===tab));
   $("who").innerHTML=A.profiles.map(x=>`<button data-p="${esc(x.id)}" aria-pressed="${x.id===A.cur&&!editing}">${esc(x.nome||"Sem nome")}</button>`).join("")+(A.profiles.length?`<button data-p="+" aria-pressed="${!!editing&&editing==="new"}">+ Pessoa</button>`:"");
@@ -680,15 +716,16 @@ function renderWork(p){
   $("wkrow").innerHTML=ORD.map(wd=>{const m=p.sem[wd];return `<div class="${wd===g?"now":""}${m==="Descanso"?" rest":""}"><b>${WDL[wd]}</b>${m==="Musculação"?"Musculação "+mu[wd]:m}</div>`}).join("");
   const wr=$("wkrow"),nw=wr.querySelector(".now");if(nw&&wr.scrollWidth>wr.clientWidth)wr.scrollLeft=nw.offsetLeft-wr.offsetLeft-16;
   if(!wk)wk=mu[g]||"A";
-  $("wktitle").textContent="Treino "+wk+" · hoje";
+  $("wktitle").textContent="Treino "+wk+(mu[g]===wk?" · hoje":"");
+  $("wklead").textContent=LOCS[p.local]+". Hoje está destacado em verde.";
   document.querySelectorAll(".ab button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.w===wk));
-  const D=PD().days[TODAY],done=D&&Array.isArray(D.x)?D.x:[],car=PD().carga;
-  $("exlist").innerHTML=WORK[wk].map(e=>{const on=done.includes(e[0]);
-    return `<div class="ex${on?" on":""}"><button class="chk" data-x="${e[0]}" aria-pressed="${on}" aria-label="Feito: ${e[1]}">✓</button><div><div class="mt">${e[1]} <span class="s">${e[2]}</span></div><div class="md">${e[3]}</div><button class="howb" data-h="${e[0]}" aria-expanded="${howOpen.has(e[0])}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${howOpen.has(e[0])?'<path d="M6 15l6-6 6 6"/>':'<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/>'}</svg>${howOpen.has(e[0])?"Fechar":"Ver execução"}</button></div><label>Carga<input data-c="${e[0]}" value="${esc(car[e[0]]||"")}" placeholder="kg" inputmode="decimal" maxlength="20"></label>${howOpen.has(e[0])?`<div class="how"><svg viewBox="0 0 200 160" data-h="${e[0]}" role="img" aria-label="Animação: ${e[1]}"></svg><ul>${HOW[e[0]].t.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:""}</div>`}).join("");
+  const WL=WK[p.local][wk],D=PD().days[TODAY],done=D&&Array.isArray(D.x)?D.x:[],car=PD().carga;
+  $("exlist").innerHTML=WL.map(e=>{const on=done.includes(e[0]);
+    return `<div class="ex${on?" on":""}"><button class="chk" data-x="${e[0]}" aria-pressed="${on}" aria-label="Feito: ${e[1]}">✓</button><div><div class="mt">${e[1]} <span class="s">${e[2]}</span></div><div class="md">${e[3]}</div><button class="howb" data-h="${e[0]}" aria-expanded="${howOpen.has(e[0])}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${howOpen.has(e[0])?'<path d="M6 15l6-6 6 6"/>':'<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/>'}</svg>${howOpen.has(e[0])?"Fechar":"Ver execução"}</button></div><label>Carga<input data-c="${e[0]}" value="${esc(car[e[0]]||"")}" placeholder="kg" inputmode="decimal" maxlength="20"></label>${howOpen.has(e[0])?`<div class="how"><svg viewBox="0 0 200 160" data-h="${e[4]}" role="img" aria-label="Animação: ${e[1]}"></svg><ul>${HOW[e[4]].t.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:""}</div>`}).join("");
   howStart();
-  const n=WORK[wk].filter(e=>done.includes(e[0])).length;
-  $("exdone").textContent=n===WORK[wk].length?"Completo hoje":n+" de "+WORK[wk].length+" feitos hoje";
-  $("exbar").style.width=n/WORK[wk].length*100+"%";
+  const n=WL.filter(e=>done.includes(e[0])).length;
+  $("exdone").textContent=n===WL.length?"Completo hoje":n+" de "+WL.length+" feitos hoje";
+  $("exbar").style.width=n/WL.length*100+"%";
 }
 function renderShop(){
   const qs=A.profiles.map(p=>calc(p).q),n=qs.length;
@@ -710,7 +747,7 @@ function renderPlan(p,c){
   const def=c.tdee-c.kcal,fat=def*p.dur/7700;
   const T=[["Meta de calorias",c.kcal.toLocaleString("pt-BR")+" kcal","por dia"],["Proteína",c.prot+" g","por dia"],["Água",fmt(c.water/1000)+" L","+0,75 L em dia de treino"],["Gasto estimado",(Math.round(c.tdee/10)*10).toLocaleString("pt-BR")+" kcal","por dia"]];
   $("ptiles").innerHTML=T.map(t=>`<div><span>${t[0]}</span><b class="num">${t[1]}</b><small>${t[2]}</small></div>`).join("");
-  const rows=[["Objetivo",GOALS[p.goal].n],["Treinos por semana",p.sem.filter(x=>x!=="Descanso").length+""],["Refeição livre",p.ldia===""?"Nenhuma":WDL[+p.ldia]+", "+(p.lref==="a"?"almoço":"jantar")],["Duração",p.dur+" dias, desde "+parse(p.start).toLocaleDateString("pt-BR")]];
+  const rows=[["Objetivo",GOALS[p.goal].n],["Treino",p.treino?"Montado pelo app, "+LOCS[p.local].toLowerCase():"Só a dieta"],["Treinos e esportes por semana",p.sem.filter(x=>x!=="Descanso").length+""],["Refeição livre",p.ldia===""?"Nenhuma":WDL[+p.ldia]+", "+(p.lref==="a"?"almoço":"jantar")],["Duração",p.dur+" dias, desde "+parse(p.start).toLocaleDateString("pt-BR")]];
   $("ptab").innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td class="num">${esc(r[1])}</td></tr>`).join("");
   const nM=p.sem.filter(x=>x==="Musculação").length;
   $("pexp").textContent=(p.goal==="perder"?`Expectativa: cerca de ${fmt(fat)} kg de gordura em ${p.dur} dias. Na balança, um pouco mais no início, por causa de água.`
@@ -732,10 +769,11 @@ function fillForm(p){
   $("f_job").value=p?p.job:"s";$("f_ldia").value=p?p.ldia:"";$("f_lref").value=p?p.lref:"a";$("f_start").value=p&&!cyc?p.start:TODAY;$("f_dur").value=p?String(p.dur):"20";
   $("f_glp1").checked=p?p.glp1:false;$("f_gest").checked=false;$("f_cond").checked=false;$("ferr").hidden=true;
   $("f_days").innerHTML=ORD.map(wd=>`<label>${WDL[wd]}<select data-wd="${wd}" aria-label="Treino de ${WDL[wd]}">${MODS.map(m=>`<option${(p?p.sem[wd]:"Descanso")===m?" selected":""}>${m}</option>`).join("")}</select></label>`).join("");
+  $("f_treino").value=p&&p.treino===false?"0":"1";$("f_local").value=p?p.local:"completa";
   syncSeg();maxStep=editing==="new"?1:NS;showStep(1);
 }
 // passos do cadastro e botões de escolha
-const NS=5;let step=1,maxStep=1,finLbl="Criar meu plano";
+const NS=6;let step=1,maxStep=1,finLbl="Criar meu plano";
 $("stepbar").innerHTML=Array.from({length:NS},(_,i)=>`<button type="button" data-s="${i+1}" aria-label="Passo ${i+1}"></button>`).join("");
 function showStep(n){step=maxStep<n?(maxStep=n):n;
   document.querySelectorAll("#form .stp").forEach(f=>f.hidden=+f.dataset.s!==n);
@@ -743,7 +781,10 @@ function showStep(n){step=maxStep<n?(maxStep=n):n;
   $("stepn").textContent="Passo "+n+" de "+NS;
   $("fback").hidden=n===1;$("fsave").textContent=n<NS?"Continuar":finLbl;
   $("fres").hidden=!(editing==="cycle"&&n===1);$("ferr").hidden=true;window.scrollTo(0,0)}
-function syncSeg(){document.querySelectorAll("[data-for]").forEach(g=>{const v=$(g.dataset.for).value;g.querySelectorAll("button[data-v]").forEach(b=>b.setAttribute("aria-checked",b.dataset.v===v))});$("f_lrefw").hidden=$("f_ldia").value===""}
+function syncSeg(){document.querySelectorAll("[data-for]").forEach(g=>{const v=$(g.dataset.for).value;g.querySelectorAll("button[data-v]").forEach(b=>b.setAttribute("aria-checked",b.dataset.v===v))});$("f_lrefw").hidden=$("f_ldia").value==="";const t=$("f_treino").value==="1";$("f_localw").hidden=!t;
+  $("f_daysnote").textContent=t?"Marque Musculação nos dias do treino do app (o ideal é 2 ou 3) e também outros esportes e caminhadas. Tudo entra no cálculo das calorias.":"Marque os treinos e esportes que você já faz. Eles entram no cálculo das calorias."}
+function trainChk(){if($("f_treino").value!=="1")return "";const n=[...document.querySelectorAll("#f_days select")].filter(x=>x.value==="Musculação").length;
+  return n?"":"Para o app montar o seu treino, marque Musculação em pelo menos 1 dia (o ideal é 2 ou 3). Ou volte e escolha Só a dieta."}
 document.querySelectorAll("[data-for]").forEach(g=>g.addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;$(g.dataset.for).value=b.dataset.v;syncSeg()}));
 $("f_ldia").addEventListener("change",syncSeg);
 $("form").addEventListener("change",()=>{$("ferr").hidden=true});
@@ -769,14 +810,15 @@ function resultHTML(p){const k1=lastKg(p),dk=k1-p.peso,c0=firstCm(p),c1=lastOf(p
 function openSetup(mode){editing=mode;fillForm(mode==="new"?null:P());render();window.scrollTo(0,0)}
 $("form").addEventListener("submit",e=>{
   e.preventDefault();const err=(t,s)=>{if(s&&s!==step)showStep(s);$("ferr").innerHTML=t;$("ferr").hidden=false;$("ferr").scrollIntoView({block:"nearest"})};
-  if(step<NS){if(step===2){const m=basics();if(m)return err(m)}showStep(step+1);return}
+  if(step<NS){if(step===2){const m=basics();if(m)return err(m)}if(step===4){const m=trainChk();if(m)return err(m)}showStep(step+1);return}
   if($("f_gest").checked)return err("<b>Gravidez e amamentação pedem mais calorias e nutrientes, não déficit.</b> Este app não serve para essa fase. Procure seu obstetra ou um nutricionista.");
   if($("f_cond").checked)return err("<b>Com essas condições, a dieta precisa ser ajustada por um profissional.</b> Diabetes e doenças nos rins ou no coração mudam o que é seguro comer, e um plano com contagem de calorias não é indicado para quem já teve transtorno alimentar. Procure um nutricionista ou médico. Se precisar de apoio com transtorno alimentar, procure o CAPS da sua cidade.");
   const b=basics();if(b)return err(b,2);
+  const tc=trainChk();if(tc)return err(tc,4);
   const idade=+$("f_idade").value,alt=+$("f_alt").value,peso=+String($("f_peso").value).replace(",",".");
   const sem=Array(7).fill("Descanso");document.querySelectorAll("#f_days select").forEach(s=>sem[+s.dataset.wd]=MODS.includes(s.value)?s.value:"Descanso");
   const v={nome:$("f_nome").value.trim().slice(0,24)||"Eu",sexo:$("f_sexo").value==="f"?"f":"m",idade,alt,peso,job:["s","l","a"].includes($("f_job").value)?$("f_job").value:"s",sem,glp1:$("f_glp1").checked,
-    ldia:$("f_ldia").value,lref:$("f_lref").value==="j"?"j":"a",start:$("f_start").value||TODAY,dur:[20,30,60].includes(+$("f_dur").value)?+$("f_dur").value:20,goal:goalSel};
+    ldia:$("f_ldia").value,lref:$("f_lref").value==="j"?"j":"a",start:$("f_start").value||TODAY,dur:[20,30,60].includes(+$("f_dur").value)?+$("f_dur").value:20,goal:goalSel,treino:$("f_treino").value==="1",local:LOCS[$("f_local").value]?$("f_local").value:"completa"};
   if(editing==="new"){const id="p"+Date.now().toString(36);A.profiles.push({id,...v,hist:[]});A.data[id]={days:{},carga:{},log:[]};A.cur=id}
   else{const p=P();if(editing==="cycle"){p.hist.push({goal:p.goal,start:p.start,end:addD(p.start,p.dur-1)<TODAY?addD(p.start,p.dur-1):TODAY,p0:p.peso,p1:lastKg(p),c0:nCm(p)>1?firstCm(p):0,c1:nCm(p)>1?lastOf(p,"cm"):0});if(p.hist.length>20)p.hist.shift()}Object.assign(p,v)}
   editing=null;tab="dia";view=TODAY;wk=null;render();save();
