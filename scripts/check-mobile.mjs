@@ -52,8 +52,20 @@ for (const tema of ["light", "dark"]) {
   await page.waitForTimeout(400);
   await page.locator("button.meal").first().click();
   await page.click('[data-w="250"]');
+  // check-in do dia: com refeição + check-in, o dia deve ganhar 2 estrelas
+  await page.locator("button.meal").nth(1).click();
+  await page.locator("button.meal").nth(2).click();
+  await page.locator("button.meal").nth(3).click();
+  await page.click('[data-ck="e"] [data-v="2"]');
+  await page.click('[data-ck="f"] [data-v="2"]');
+  await page.click('[data-ck="s"] [data-v="0"]');
+  if ((await page.locator("#stars i.on").count()) !== 2) erros.push(`[${tema}] o dia não ficou com 2 estrelas após refeições e check-in`);
+  await page.click("#ckmal");
+  if (!(await page.locator("#cktip .warn").count())) erros.push(`[${tema}] o check-in não mostrou o alerta de mal-estar`);
+  await page.locator("#ckbox").screenshot({ path: join(out, `${tema}-1-checkin.png`) });
+  await page.click("#ckmal");
   await page.screenshot({ path: join(out, `${tema}-1-dia.png`) });
-  for (const [i, t] of [[2, "treinos"], [3, "compras"], [4, "plano"]]) {
+  for (const [i, t] of [[2, "treinos"], [3, "compras"], [4, "conq"], [5, "plano"]]) {
     await page.click(`#tabs button[data-t="${t}"]`);
     await page.waitForTimeout(300);
     await page.screenshot({ path: join(out, `${tema}-${i}-${t}.png`) });

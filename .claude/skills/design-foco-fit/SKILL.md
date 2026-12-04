@@ -49,6 +49,8 @@ Respeite também `:root[data-theme=light|dark]`.
 - `.goals` com `data-for`: opções com título e descrição, com marcador redondo à direita.
 - `.list`: lista estilo ajustes do celular (rótulo à esquerda, valor em verde à direita).
 - `.opt`: linha com caixa de marcar, em card.
+- `.stars`: 3 estrelas do dia (amarelo `--ban` quando ganhas). `.medal`: medalha da aba Conquistas (amarela quando conquistada, cinza com progresso quando não).
+- Barra de abas no celular: 5 abas (Dia a dia, Treinos, Compras, Conquistas, Meu plano). Treinos some para quem escolheu só a dieta.
 - Cadastro em passos (`.stp`, `.stepbar`, `.stnav`): uma pergunta por tela, botões Voltar e Continuar fixos embaixo no celular.
 - `.go`: botão principal (vermelho, ou verde para ações de ciclo). `.ghost`: botão secundário.
 - `.tabs`: no celular (abaixo de 820 px) vira barra fixa embaixo, com ícone e rótulo. No computador, fica no topo e sem ícone.

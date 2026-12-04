@@ -93,6 +93,7 @@ body{padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))}
   <button data-t="dia" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 12.5l3 3 5-6.5"/></svg><span>Dia a dia</span></button>
   <button data-t="treinos" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg><span>Treinos</span></button>
   <button data-t="compras" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span>Compras</span></button>
+  <button data-t="conq" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="15" r="6"/><path d="M9 10 6 3h4l2 4 2-4h4l-3 7"/></svg><span>Conquistas</span></button>
   <button data-t="plano" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span>Meu plano</span></button>
 </nav>
 
@@ -301,8 +302,18 @@ main{display:grid;gap:16px}
     </div>
     <section>
       <div class="sech"><h3>Refeições</h3><span class="note num" id="kc">0 de 5 feitas</span></div>
+      <div class="warn ok" id="freeban" hidden style="margin-bottom:8px"></div>
       <div id="meals"></div>
       <p class="note" style="margin:6px 0 0">Perdeu uma refeição? Café da tarde e doce podem passar. Café da manhã, almoço e jantar: coma assim que der, numa versão simples com a proteína.</p>
+    </section>
+    <section class="box" id="ckbox">
+      <div class="sech"><h3>Check-in do dia</h3><span class="stars" id="stars"></span></div>
+      <p class="note" id="ckst" style="margin:-4px 0 12px"></p>
+      <div class="ckq"><span>Energia</span><div class="seg" data-ck="e" role="radiogroup"><button type="button" role="radio" data-v="0">Baixa</button><button type="button" role="radio" data-v="1">Normal</button><button type="button" role="radio" data-v="2">Boa</button></div></div>
+      <div class="ckq"><span>Fome</span><div class="seg" data-ck="f" role="radiogroup"><button type="button" role="radio" data-v="0">Pouca</button><button type="button" role="radio" data-v="1">Normal</button><button type="button" role="radio" data-v="2">Muita</button></div></div>
+      <div class="ckq"><span>Sono</span><div class="seg" data-ck="s" role="radiogroup"><button type="button" role="radio" data-v="0">Ruim</button><button type="button" role="radio" data-v="1">Ok</button><button type="button" role="radio" data-v="2">Bom</button></div></div>
+      <label class="opt" style="margin-top:12px"><input type="checkbox" id="ckmal"><span>Senti tontura, fraqueza forte ou mal-estar</span></label>
+      <div id="cktip" class="tips"></div>
     </section>
   </div>
   <div class="stack">
@@ -396,6 +407,48 @@ main{display:grid;gap:16px}
 .it .q{color:var(--mut);font-size:14px;text-align:right}
 .it small{display:block;color:var(--mut);font-size:13px}
 </style>
+<style>
+.stars{display:flex;gap:2px}
+.stars i{width:24px;height:24px;color:var(--line)}
+.stars i.on{color:var(--ban)}
+.stars svg{width:100%;height:100%;fill:currentColor}
+.ckq{display:grid;grid-template-columns:70px minmax(0,1fr);align-items:center;gap:10px;margin-top:8px;font-weight:600;font-size:15px}
+.ckq .seg button{min-height:40px;font-size:14px}
+.tips{display:grid;gap:8px;margin-top:10px}
+.tips .note{margin:0;padding-left:12px;border-left:3px solid var(--ban)}
+.big{font:800 44px/1 Archivo,sans-serif;letter-spacing:-.02em;color:var(--leaf)}
+.medals{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px}
+.medal{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.medal i{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--line);color:var(--mut)}
+.medal i svg{width:22px;height:22px}
+.medal.on i{background:var(--ban);color:#14201a}
+.medal b{display:block;font-size:14px;line-height:1.25}
+.medal span{font-size:13px;color:var(--mut)}
+.medal:not(.on) b{color:var(--mut)}
+.pz{display:grid;gap:10px}
+</style>
+<section id="vconq" class="wrap" hidden>
+  <h2 class="pt">Conquistas</h2>
+  <p class="note lead">Constância vale mais que perfeição. Um dia conta quando você ganha 2 de 3 estrelas.</p>
+  <div class="pgrid">
+    <div class="stack">
+      <div class="box"><div class="sech"><h3>Sequência</h3><span class="note num" id="cq_best"></span></div>
+        <div style="display:flex;align-items:baseline;gap:10px"><span class="big num" id="cq_seq">0</span><span class="note" id="cq_seqt">dias seguidos</span></div>
+        <p class="note" id="cq_cyc" style="margin:10px 0 6px"></p><div class="bar"><i id="cq_bar"></i></div></div>
+      <div class="box"><h3>Refeição livre</h3><p id="cq_free" style="margin:0"></p></div>
+      <div class="box pz"><h3 style="margin:0">Seu prêmio</h3>
+        <p class="note" style="margin:0">Escolha algo que não seja comida para comemorar: um tênis, um passeio, um livro, uma massagem.</p>
+        <label class="fl">Quando eu cumprir…<select id="cq_n"></select></label>
+        <label class="fl">…eu ganho<input id="cq_t" maxlength="60" placeholder="Ex.: um tênis novo" autocomplete="off"></label>
+        <div id="cq_pz"></div></div>
+    </div>
+    <div class="stack">
+      <h3 style="font-size:18px;margin:0">Medalhas</h3>
+      <div class="medals" id="cq_med"></div>
+    </div>
+  </div>
+</section>
+
 <section id="vcompras" class="wrap" hidden>
   <div class="shophd"><h2 class="pt" style="margin:0">Compras da semana</h2><button class="ghost" id="clr">Desmarcar tudo</button></div>
   <p class="note" style="margin:6px 0 0" id="shopnote"></p>
@@ -593,9 +646,11 @@ function norm(o){
     out.profiles.push({id:p.id,nome:String(p.nome||"").slice(0,24),sexo:p.sexo==="f"?"f":"m",idade:+p.idade||30,alt:+p.alt||170,peso:+p.peso||70,job:["s","l","a"].includes(p.job)?p.job:"s",
       sem:Array.isArray(p.sem)&&p.sem.length===7?p.sem.map(x=>MODS.includes(x)?x:"Descanso"):Array(7).fill("Descanso"),
       glp1:!!p.glp1,ldia:p.ldia===""||p.ldia==null?"":String(p.ldia),lref:p.lref==="j"?"j":"a",start:/^\d{4}-\d\d-\d\d$/.test(p.start)?p.start:TODAY,dur:[20,30,60].includes(+p.dur)?+p.dur:20,goal:GOALS[p.goal]?p.goal:"perder",treino:p.treino!==false,local:LOCS[p.local]?p.local:"completa",
+      premio:{t:String(p.premio&&p.premio.t||"").slice(0,60),n:Math.round(cl(+(p.premio&&p.premio.n)||0,0,60))},
       hist:Array.isArray(p.hist)?p.hist.filter(h=>h&&GOALS[h.goal]).slice(-20).map(h=>({goal:h.goal,start:String(h.start||""),end:String(h.end||""),p0:+h.p0||0,p1:+h.p1||0,c0:+h.c0||0,c1:+h.c1||0})):[]});
     const x=o.data&&o.data[p.id]||{},days={},src=x.days&&typeof x.days==="object"?x.days:{};
-    for(const k in src){const d=src[k]||{};const m=Array.isArray(d.m)?d.m.slice(0,5):[];while(m.length<5)m.push(0);days[k]={m:m.map(v=>v?1:0),w:+d.w||0,x:Array.isArray(d.x)?d.x.filter(v=>typeof v==="string"):[]}}
+    for(const k in src){const d=src[k]||{};const m=Array.isArray(d.m)?d.m.slice(0,5):[];while(m.length<5)m.push(0);days[k]={m:m.map(v=>v?1:0),w:+d.w||0,x:Array.isArray(d.x)?d.x.filter(v=>typeof v==="string"):[]};
+      if(d.c&&typeof d.c==="object"){const v=x=>[0,1,2].includes(x)?x:-1;days[k].c={e:v(d.c.e),f:v(d.c.f),s:v(d.c.s),mal:d.c.mal?1:0}}}
     const carga={};if(x.carga&&typeof x.carga==="object")for(const c in x.carga)if(typeof x.carga[c]==="string")carga[c]=x.carga[c].slice(0,20);
     out.data[p.id]={days,carga,log:Array.isArray(x.log)?x.log.filter(e=>e&&typeof e.d==="string"):[]}}
   if(o.shop&&typeof o.shop==="object")for(const k in o.shop)if(o.shop[k])out.shop[k]=1;
@@ -623,8 +678,20 @@ function calc(p){
   q.pao=cl(Math.round(2*fc),1,3);q.arroz=Math.max(50,r10(150*fc));q.feijao=Math.max(50,r10(100*fc));q.batata=Math.max(60,r10(200*fc));q.aveia=r5(30*fc);if(q.aveia<10)q.aveia=0;
   const water=cl(Math.round(35*p.peso/250)*250,2000,4000);
   return {bmr,tdee,kcal,prot,q,water}}
+// ---- estrelas do dia, sequência e refeição livre como recompensa ----
+// Cada dia vale até 3 estrelas: refeições (4 ou 5 marcadas), água na meta e check-in respondido.
+// O dia conta como cumprido com 2 estrelas.
+const dOf=(p,k)=>((A.data[p.id]||{}).days||{})[k];
+const wGoal=(p,k,c)=>(c||calc(p)).water+(modOf(p,parse(k).getDay())!=="Descanso"?750:0);
+const ckOk=d=>!!(d&&d.c&&d.c.e>=0&&d.c.f>=0&&d.c.s>=0);
+function stars(p,k,c){const d=dOf(p,k);if(!d)return[0,0,0];return[d.m.reduce((a,b)=>a+b,0)>=4?1:0,d.w>=wGoal(p,k,c)?1:0,ckOk(d)?1:0]}
+const dDone=(p,k,c)=>stars(p,k,c).reduce((a,b)=>a+b,0)>=2;
+function streak(p,c){let k=TODAY,n=0;if(!dDone(p,k,c))k=addD(k,-1);while(n<999&&dDone(p,k,c)){n++;k=addD(k,-1)}return n}
+// Refeição livre: liberada se a pessoa cumpriu 4 dos 6 dias antes dela (no começo do ciclo, 2 de cada 3 dias que já passaram).
+function freeSt(p,k,c){let n=0,have=0;for(let i=1;i<=6;i++){const d=addD(k,-i);if(d<p.start)break;n++;if(d<=TODAY&&dDone(p,d,c))have++}
+  const need=n>=6?4:Math.ceil(n*2/3);return{ok:have>=need,need,have,n}}
 function meals(p,k){
-  const c=calc(p),q=c.q,wd=parse(k).getDay(),free=p.ldia!==""&&+p.ldia===wd;
+  const c=calc(p),q=c.q,wd=parse(k).getDay(),free=p.ldia!==""&&+p.ldia===wd&&freeSt(p,k,c).ok;
   const conch=q.feijao>=130?"1½ concha":q.feijao>=80?"1 concha":"½ concha";
   const M=[
    {n:"Café da manhã",h:"7h30",d:`${q.ovo} ${q.ovo>1?"ovos":"ovo"} + ${q.pao} ${q.pao>1?"fatias":"fatia"} de pão integral + ${q.frut<90?"1 fruta pequena":"1 banana"}`,k:q.ovo*70+q.pao*65+q.frut,p:q.ovo*6+q.pao*3+1},
@@ -647,7 +714,7 @@ function tagOf(p,wd){const m=modOf(p,wd);if(m==="Descanso")return "Dia sem trein
 function render(){
   const p=P();
   $("vsetup").hidden=!editing;$("tabs").hidden=!!editing||!p;if(p&&!p.treino&&tab==="treinos")tab="dia";$("tabs").querySelector('[data-t="treinos"]').hidden=!!p&&!p.treino;$("gridbox").hidden=!p;
-  for(const t of ["dia","treinos","compras","plano"])$("v"+t).hidden=!!editing||!p||tab!==t;
+  for(const t of ["dia","treinos","compras","conq","plano"])$("v"+t).hidden=!!editing||!p||tab!==t;
   document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===tab));
   $("who").innerHTML=A.profiles.map(x=>`<button data-p="${esc(x.id)}" aria-pressed="${x.id===A.cur&&!editing}">${esc(x.nome||"Sem nome")}</button>`).join("")+(A.profiles.length?`<button data-p="+" aria-pressed="${!!editing&&editing==="new"}">+ Pessoa</button>`:"");
   if(!p){$("title").textContent="Foco Fit";$("sub").textContent="Vamos montar o seu plano.";return}
@@ -660,7 +727,7 @@ function render(){
   $("cyc").textContent=nT>=1&&nT<=p.dur?"dia "+nT+" de "+p.dur:p.dur+" dias";
   $("g20").innerHTML=Array.from({length:p.dur},(_,i)=>{const k=addD(p.start,i),d=PD().days[k],done=d?d.m.reduce((a,b)=>a+b,0):0;
     return `<button class="cell${done===5?" full":""}${k===TODAY?" today":""}${k===view?" sel":""}${k>TODAY?" fut":""}" data-k="${k}" aria-label="Dia ${i+1}, ${done} de 5"><i class="f" style="height:${done/5*100}%"></i><span>${i+1}</span></button>`}).join("");
-  if(tab==="dia")renderDia(p,c);if(tab==="treinos")renderWork(p);if(tab==="compras")renderShop();if(tab==="plano")renderPlan(p,c);
+  if(tab==="dia")renderDia(p,c);if(tab==="treinos")renderWork(p);if(tab==="compras")renderShop();if(tab==="plano")renderPlan(p,c);if(tab==="conq")renderConq(p,c);
 }
 function renderDia(p,c){
   const n=dayN(view),dt=parse(view),D=day(view),wd=dt.getDay(),M=meals(p,view);
@@ -684,8 +751,31 @@ function renderDia(p,c){
   $("wbar").style.width=Math.min(100,D.w/goal*100)+"%";
   $("wlvl").setAttribute("y",176-Math.min(1,D.w/goal)*168);
   $("kg").placeholder=fmt(p.peso);
+  renderCk(p,c,D,wd);
+  const fs=p.ldia!==""&&+p.ldia===wd?freeSt(p,view,c):null;
+  $("freeban").hidden=!fs;
+  if(fs)$("freeban").innerHTML=fs.ok?`<b>Refeição livre conquistada!</b> Você cumpriu os dias antes dela. Aproveite com calma, dentro do valor indicado.`
+    :`<b>Refeição livre a liberar.</b> Ela é liberada quando você cumpre ${fs.need} dos ${fs.n} dias antes dela; até agora, ${fs.have}. Enquanto isso, o cardápio é o normal.`;
+  if(fs)$("freeban").classList.toggle("ok",fs.ok);
   renderLog(p);
 }
+const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6-4.4-4.2 6-.8z"/></svg>';
+function renderCk(p,c,D,wd){
+  const S=stars(p,view,c),n=S.reduce((a,b)=>a+b,0),ck=D.c||{e:-1,f:-1,s:-1,mal:0};
+  $("stars").innerHTML=S.map((v,i)=>`<i class="${v?"on":""}" title="${["Refeições","Água","Check-in"][i]}">${STAR}</i>`).join("");
+  $("stars").setAttribute("aria-label",n+" de 3 estrelas");
+  $("ckst").textContent=n>=2?"Dia cumprido! "+(n===3?"As 3 estrelas.":"Falta 1 estrela para as 3."):"Estrelas: refeições (4 ou 5), água na meta e este check-in. Com 2, o dia conta.";
+  document.querySelectorAll("[data-ck]").forEach(g=>g.querySelectorAll("button").forEach(b=>b.setAttribute("aria-checked",+b.dataset.v===ck[g.dataset.ck])));
+  $("ckmal").checked=!!ck.mal;
+  const prev=dOf(p,addD(view,-1)),pc=prev&&prev.c||{},pp=dOf(p,addD(view,-2)),ppc=pp&&pp.c||{},T=[];
+  if(ck.mal)T.push(`<div class="warn"><b>Coma algo agora, beba água e descanse. Hoje, sem treino.</b> Se não melhorar, ou se acontecer de novo, procure atendimento médico.</div>`);
+  if(ck.f===2)T.push(pc.f===2?"Fome alta há 2 dias: salada e legumes são à vontade e enchem o prato. Beba água ao longo do dia. Se continuar, vale conversar com um nutricionista.":"Fome alta hoje: capriche na salada e nos legumes, que são à vontade, e beba água.");
+  if(ck.s===0)T.push("Sono ruim aumenta a fome. Se der, durma de 7 a 9 horas hoje.");
+  if(ck.e===0)T.push(pc.e===0&&ppc.e===0?"Energia baixa há 3 dias. Se estiver difícil manter a rotina, converse com um nutricionista ou médico.":modOf(p,wd)!=="Descanso"?"Energia baixa em dia de treino: use cargas mais leves hoje.":"Energia baixa: confira se está fazendo todas as refeições principais.");
+  $("cktip").innerHTML=T.map(t=>t.startsWith("<div")?t:`<p class="note">${t}</p>`).join("")}
+document.querySelectorAll("[data-ck]").forEach(g=>g.addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;const D=day(view);
+  if(!D.c)D.c={e:-1,f:-1,s:-1,mal:0};const v=+b.dataset.v;D.c[g.dataset.ck]=D.c[g.dataset.ck]===v?-1:v;render();save()}));
+$("ckmal").addEventListener("change",()=>{const D=day(view);if(!D.c)D.c={e:-1,f:-1,s:-1,mal:0};D.c.mal=$("ckmal").checked?1:0;render();save()});
 function renderLog(p){
   const L=[...PD().log].sort((a,b)=>a.d<b.d?-1:1);
   const first=p.peso,last=[...L].reverse().find(x=>x.kg);
@@ -757,6 +847,36 @@ function renderPlan(p,c){
   $("pglp").hidden=!p.glp1;$("pdelc").hidden=true;
 }
 
+function renderConq(p,c){
+  const D=(A.data[p.id]||{}).days||{},keys=Object.keys(D).filter(k=>k<=TODAY).sort();
+  const seq=streak(p,c);let best=0,run=0,prev="",tot=0,wat=0,cks=0,full=0;
+  for(const k of keys){const s=stars(p,k,c);if(s[1])wat++;if(s[2])cks++;if(D[k].x&&D[k].x.length>=5)full++;
+    if(s.reduce((a,b)=>a+b,0)>=2){tot++;run=prev&&addD(prev,1)===k?run+1:1;prev=k;best=Math.max(best,run)}else run=0}
+  $("cq_seq").textContent=seq;$("cq_seqt").textContent=seq===1?"dia seguido":"dias seguidos";
+  $("cq_best").textContent=best?"recorde: "+best:"";
+  let cyc=0,past=0;for(let i=0;i<p.dur;i++){const k=addD(p.start,i);if(k>TODAY)break;past++;if(dDone(p,k,c))cyc++}
+  $("cq_cyc").textContent=`Neste ciclo: ${cyc} de ${p.dur} dias cumpridos`+(past?` (${past} ${past===1?"dia passou":"dias passaram"}).`:".");
+  $("cq_bar").style.width=cyc/p.dur*100+"%";
+  // próxima refeição livre
+  if(p.ldia===""){$("cq_free").innerHTML='<span class="note">Você não escolheu um dia para a refeição livre. Dá para escolher em Meu plano, Editar cadastro.</span>'}
+  else{let k=TODAY;for(let i=0;i<7&&parse(k).getDay()!==+p.ldia;i++)k=addD(k,1);const fs=freeSt(p,k,c),dl=k===TODAY?"hoje":WDL[+p.ldia].toLowerCase()+", "+parse(k).toLocaleDateString("pt-BR",{day:"numeric",month:"short"});
+    $("cq_free").innerHTML=fs.ok?`<b style="color:var(--leaf)">Conquistada</b> para ${dl} (${p.lref==="a"?"almoço":"jantar"}). Você cumpriu ${fs.have} ${fs.have===1?"dia":"dias"} antes dela.`
+      :`Próxima: ${dl}. <b>Faltam ${fs.need-fs.have} ${fs.need-fs.have===1?"dia cumprido":"dias cumpridos"}</b> para liberar (${fs.have} de ${fs.need}).`}
+  // prêmio pessoal
+  const ns=[...new Set([Math.ceil(p.dur/2),Math.round(p.dur*.75),p.dur])],n=ns.includes(p.premio.n)?p.premio.n:Math.round(p.dur*.75);
+  $("cq_n").innerHTML=ns.map(x=>`<option value="${x}"${x===n?" selected":""}>${x} dias do ciclo</option>`).join("");
+  if(document.activeElement!==$("cq_t"))$("cq_t").value=p.premio.t;
+  $("cq_pz").innerHTML=p.premio.t?(cyc>=n?`<div class="warn ok"><b>Prêmio conquistado!</b> Você cumpriu ${cyc} dias. Hora de ganhar: ${esc(p.premio.t)}.</div>`
+    :`<div class="bar"><i style="width:${cyc/n*100}%"></i></div><p class="note" style="margin:6px 0 0">${cyc} de ${n} dias para ganhar: ${esc(p.premio.t)}.</p>`):"";
+  // medalhas (por hábito, nunca por quilos perdidos)
+  const logs=PD().log.filter(x=>x.kg).length,M=[["Primeiro passo","1 dia cumprido",tot,1],["Embalou","3 dias seguidos",best,3],["Semana firme","7 dias seguidos",best,7],["Hábito formado","21 dias seguidos",best,21],
+    ["Hidratado","Água na meta em 10 dias",wat,10],["Presente","15 check-ins",cks,15],["Na balança","6 registros de peso",logs,6]];
+  if(p.treino)M.push(["Treino em dia","10 treinos completos",full,10]);
+  M.push(["Ciclo fechado","1 ciclo concluído",p.hist.length,1]);
+  $("cq_med").innerHTML=M.map(m=>{const on=m[2]>=m[3];return `<div class="medal${on?" on":""}"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="15" r="6"/><path d="M9 10 6 3h4l2 4 2-4h4l-3 7"/></svg></i><div><b>${m[0]}</b><span>${on?m[1]:m[1]+" · "+Math.min(m[2],m[3])+"/"+m[3]}</span></div></div>`}).join("")}
+$("cq_t").addEventListener("change",()=>{P().premio.t=$("cq_t").value.trim().slice(0,60);render();save()});
+$("cq_n").addEventListener("change",()=>{P().premio.n=+$("cq_n").value;render();save()});
+
 // ---- cadastro ----
 function fillForm(p){
   const cyc=editing==="cycle";
@@ -819,7 +939,7 @@ $("form").addEventListener("submit",e=>{
   const sem=Array(7).fill("Descanso");document.querySelectorAll("#f_days select").forEach(s=>sem[+s.dataset.wd]=MODS.includes(s.value)?s.value:"Descanso");
   const v={nome:$("f_nome").value.trim().slice(0,24)||"Eu",sexo:$("f_sexo").value==="f"?"f":"m",idade,alt,peso,job:["s","l","a"].includes($("f_job").value)?$("f_job").value:"s",sem,glp1:$("f_glp1").checked,
     ldia:$("f_ldia").value,lref:$("f_lref").value==="j"?"j":"a",start:$("f_start").value||TODAY,dur:[20,30,60].includes(+$("f_dur").value)?+$("f_dur").value:20,goal:goalSel,treino:$("f_treino").value==="1",local:LOCS[$("f_local").value]?$("f_local").value:"completa"};
-  if(editing==="new"){const id="p"+Date.now().toString(36);A.profiles.push({id,...v,hist:[]});A.data[id]={days:{},carga:{},log:[]};A.cur=id}
+  if(editing==="new"){const id="p"+Date.now().toString(36);A.profiles.push({id,...v,premio:{t:"",n:0},hist:[]});A.data[id]={days:{},carga:{},log:[]};A.cur=id}
   else{const p=P();if(editing==="cycle"){p.hist.push({goal:p.goal,start:p.start,end:addD(p.start,p.dur-1)<TODAY?addD(p.start,p.dur-1):TODAY,p0:p.peso,p1:lastKg(p),c0:nCm(p)>1?firstCm(p):0,c1:nCm(p)>1?lastOf(p,"cm"):0});if(p.hist.length>20)p.hist.shift()}Object.assign(p,v)}
   editing=null;tab="dia";view=TODAY;wk=null;render();save();
 });

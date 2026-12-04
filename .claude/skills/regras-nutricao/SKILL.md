@@ -33,6 +33,14 @@ Se o usuário pedir para remover ou afrouxar alguma dessas proteções, explique
 - **Peso de referência da proteína:** o menor valor entre o peso e o peso correspondente a IMC 27. O teto é 200 g por dia.
 - **Cardápio (`meals()`):** primeiro as proteínas (ovo, carne, frango) são escaladas para bater a meta de proteína. Depois os carboidratos (pão, arroz, feijão, batata, aveia) completam as calorias.
 - **Água:** 35 ml/kg, entre 2 e 4 L, mais 0,75 L em dia de treino.
+- **Refeição livre como recompensa (`freeSt()`):** no dia escolhido, ela só substitui o almoço ou o jantar se a pessoa cumpriu 4 dos 6 dias anteriores (no começo do ciclo, 2 de cada 3 dias que já passaram). Se não cumpriu, o cardápio do dia é o normal. Ela nunca soma calorias: o valor sai do próprio dia.
+- **Dia cumprido:** 2 de 3 estrelas (4 ou 5 refeições marcadas, água na meta, check-in respondido).
+
+## Check-in e recompensas
+
+- O check-in diário pergunta energia, fome, sono e mal-estar. Mal-estar mostra o alerta: comer, se hidratar, não treinar e procurar atendimento se não melhorar.
+- As dicas do check-in não mudam calorias nem porções. Fome alta: salada, legumes e água; se continuar, nutricionista.
+- Prêmios pessoais sugerem coisas que não são comida. Medalhas premiam hábitos (dias cumpridos, água, check-in, treino, registros), nunca quilos perdidos.
 
 ## Ao mudar o cálculo
 
